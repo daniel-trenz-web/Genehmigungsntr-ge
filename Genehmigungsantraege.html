@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Genehmigungsanträge</title>
+<meta name="theme-color" content="#1a3a5c">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:#1a3a5c; --navy2:#2a5080; --bg:#f5f6f8; --line:#e0e3e8;
+    --ok:#27ae60; --warn:#f39c12; --danger:#c0392b; --muted:#888;
+    --yellow:#fff7d6; --yellowline:#f0d000;
+  }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:#222; min-height:100vh; }
+  button { background:var(--navy); color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:500; }
+  button:hover { background:var(--navy2); }
+  button.secondary { background:#e4e6ea; color:#333; }
+  button.secondary:hover { background:#d0d3d8; }
+  button.danger { background:var(--danger); }
+  button.success { background:var(--ok); }
+  button.warn { background:var(--warn); }
+  button.small { padding:5px 10px; font-size:12px; }
+  button.ghost { background:transparent; color:var(--navy); padding:4px 8px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; width:100%; }
+  input:focus, select:focus, textarea:focus { outline:2px solid #bcd; border-color:var(--navy2); }
+  textarea { resize:vertical; min-height:60px; }
+  label.fld { display:block; margin-bottom:10px; }
+  label.fld > span { display:block; font-size:12px; color:#555; margin-bottom:3px; font-weight:600; }
+  a { color:var(--navy2); }
+
+  /* Login */
+  #loginView { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:linear-gradient(135deg,#1a3a5c,#2a5080); }
+  .login-card { background:#fff; border-radius:14px; padding:30px; width:100%; max-width:380px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .login-card h1 { color:var(--navy); font-size:22px; margin-bottom:4px; }
+  .login-card .sub { color:var(--muted); font-size:13px; margin-bottom:20px; }
+  .login-hint { margin-top:14px; font-size:11px; color:var(--muted); line-height:1.5; border-top:1px solid var(--line); padding-top:10px; }
+
+  /* App shell */
+  #appView { padding:12px; }
+  header.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px; }
+  header.topbar h1 { font-size:19px; color:var(--navy); }
+  .userbox { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .role-badge { padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px;
+    background:#fff3cd; color:#856404; border:1px solid #ffe69c; }
+  .layout { display:grid; grid-template-columns:215px 1fr; gap:10px; align-items:start; }
+  nav.sidebar { background:#fff; border-radius:10px; padding:8px; box-shadow:0 1px 3px rgba(0,0,0,.06); position:sticky; top:8px; }
+  nav.sidebar .grp { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin:12px 6px 4px; }
+  nav.sidebar .grp:first-child { margin-top:2px; }
+  .navitem { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:6px; cursor:pointer; font-size:13px; color:#444; font-weight:500; }
+  .navitem:hover { background:var(--bg); }
+  .navitem .ic, .navitem .ic { width:18px; }
+  .navitem.active { background:var(--navy); color:#fff; }
+  .navitem .ic { width:18px; text-align:center; }
+  .navitem .cnt { margin-left:auto; background:var(--danger); color:#fff; font-size:10px; padding:1px 6px; border-radius:10px; }
+  main.content { min-width:0; }
+
+  .card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:12px; }
+  .card h2 { font-size:16px; color:var(--navy); margin-bottom:12px; }
+  .page-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px; }
+  .page-head h2 { font-size:20px; color:var(--navy); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:120px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  @media(max-width:680px){ .grid2,.grid3{grid-template-columns:1fr;} .layout{grid-template-columns:1fr;} }
+
+  table.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  table.tbl th { text-align:left; padding:8px 10px; border-bottom:2px solid var(--line); color:#555; font-size:11px; text-transform:uppercase; letter-spacing:.3px; }
+  table.tbl td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.tbl tr:hover td { background:#fafbfc; }
+  table.tbl td.num, table.tbl th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  table.tbl input, table.tbl select { padding:4px 6px; font-size:12px; }
+  .clickable { cursor:pointer; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:11px; font-size:11px; font-weight:600; }
+  .pill.gray{background:#eceff1;color:#555;} .pill.blue{background:#e3f0fb;color:#1a5e9a;}
+  .pill.amber{background:#fff3cd;color:#856404;} .pill.green{background:#d4edda;color:#155724;}
+  .pill.red{background:#fde0dc;color:#a93226;} .pill.purple{background:#ede1f7;color:#6b3fa0;}
+  .empty { color:var(--muted); font-size:14px; text-align:center; padding:30px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+  .kpi { background:#fff; border-radius:10px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .kpi .v { font-size:26px; font-weight:700; color:var(--navy); }
+  .kpi .l { font-size:12px; color:var(--muted); margin-top:2px; }
+  .muted { color:var(--muted); }
+  .small { font-size:12px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+
+  /* Modal */
+  #modalRoot { position:fixed; inset:0; display:none; align-items:flex-start; justify-content:center; background:rgba(0,0,0,.45); z-index:1000; padding:24px 12px; overflow:auto; }
+  #modalRoot.open { display:flex; }
+  .modal { background:#fff; border-radius:12px; width:100%; max-width:640px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .modal.wide { max-width:920px; }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .modal-head h3 { font-size:16px; color:var(--navy); }
+  .modal-body { padding:18px; max-height:70vh; overflow:auto; }
+  .modal-foot { padding:12px 18px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+  .x { cursor:pointer; font-size:22px; color:var(--muted); line-height:1; background:none; padding:0 4px; }
+  .x:hover { color:#333; background:none; }
+
+  /* Toast */
+  #toastRoot { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:2000; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .toast { background:#222; color:#fff; padding:10px 18px; border-radius:8px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.3); animation:fade .25s; }
+  .toast.ok{background:var(--ok);} .toast.err{background:var(--danger);}
+  @keyframes fade { from{opacity:0;transform:translateY(8px);} to{opacity:1;} }
+</style>
+</head>
+<body>
+
+<div id="loginView"></div>
+
+<div id="appView" style="display:none">
+  <header class="topbar">
+    <h1 id="appTitle">Genehmigungsanträge</h1>
+    <div class="userbox">
+      <span id="userName"></span>
+      <span class="role-badge" id="userRole"></span>
+      <button class="secondary small" onclick="logout()">Abmelden</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="content" id="main"></main>
+  </div>
+</div>
+
+<div id="modalRoot"><div class="modal" id="modalBox"></div></div>
+<div id="toastRoot"></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/html2pdf.bundle.min.js"></script>
+<script>
+"use strict";
+
+/* ============================================================
+   Genehmigungsanträge — internes Freigabe-Tool (Auftraggebersicht)
+   Vanilla JS, ein state-Objekt in localStorage.
+   ============================================================ */
+
+const STORAGE_KEY = 'genehmigung-v1';
+const SESSION_KEY = 'genehmigung-session';
+
+const ROLES = {
+  admin:      { label:'Administrator',       short:'Admin' },
+  gf:         { label:'Geschäftsführung',    short:'GF' },
+  gl:         { label:'Geschäftsleitung',    short:'GL' },
+  tob:        { label:'TOB',                 short:'TOB' },
+  pruefer:    { label:'Technischer Prüfer',  short:'Prüfer' },
+  vermietung: { label:'Vermietung',          short:'Vermietung' },
+};
+
+// Rechte -> erlaubte Rollen (admin darf immer alles)
+const PERMS = {
+  manageHV:           ['tob'],
+  manageWE:           ['tob'],
+  manageAuftragnehmer:['tob'],
+  manageLV:           ['tob'],
+  manageMietspiegel:  ['vermietung'],   // nur Vermietung (+ admin)
+  manageUsers:        [],               // nur admin
+  createProject:      ['tob'],
+  editProject:        ['tob'],
+  editMietpreis:      ['vermietung'],    // nur Vermietung (+ admin)
+  submitAntrag:       ['tob'],
+  reviewTech:         ['pruefer'],
+  approveVermietung:  ['vermietung'],
+  approveGL:          ['gl'],
+  approveGF:          ['gf'],
+  viewAuswertungen:   ['gf','gl'],       // nur Geschäftsleitung + Geschäftsführung (+ admin)
+  manageSettings:     [],            // nur admin
+};
+
+const GEWERKE = ['Abbruch/Entkernung','Trockenbau','Elektro','Sanitär','Heizung','Fliesen',
+  'Maler','Bodenbelag','Fenster','Türen','Küche','Schadstoffsanierung','Reinigung','Sonstiges'];
+const GANTT_COLORS = ['#1a3a5c','#2a9d8f','#9c4221','#6b3fa0','#457b9d','#2f855a','#b7791f','#c0392b','#0e7490','#7c3aed'];
+
+const STATUS = {
+  entwurf:    { label:'Entwurf',                pill:'gray'  },
+  eingereicht:{ label:'Eingereicht',            pill:'blue'  },
+  pruefung:   { label:'In techn. Prüfung',      pill:'amber' },
+  vermietung: { label:'Bei Vermietung',         pill:'amber' },
+  gl:         { label:'Bei Geschäftsleitung',   pill:'purple'},
+  gf:         { label:'Bei Geschäftsführung',   pill:'purple'},
+  genehmigt:  { label:'Genehmigt',              pill:'green' },
+  abgelehnt:  { label:'Abgelehnt',              pill:'red'   },
+};
+
+/* ---------- State ---------- */
+const DEFAULTS = () => ({
+  version: 1,
+  employees: [],
+  hausverwaltungen: [],
+  wirtschaftseinheiten: [],
+  auftragnehmer: [],
+  lvLists: [],
+  mietspiegel: [],
+  projects: [],
+  termine: [],
+  notifications: [],
+  counters: { project: 0 },
+  settings: {
+    appTitle: 'Genehmigungsanträge',
+    firma: '',                // Name des Unternehmens (Auftraggeber)
+    amortYears: 10,           // Zielschwelle Amortisation
+    rentMode: 'mietspiegel',  // mietspiegel | manuell | paragraph559
+    modUmlagePct: 8,          // §559 Satz in %
+  },
+  savedAt: null,
+});
+
+let state = DEFAULTS();
+let currentUserId = null;
+let currentTab = 'dashboard';
+
+/* ---------- Persistenz ---------- */
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(DEFAULTS(), JSON.parse(raw));
+  } catch(e) { console.error('Laden fehlgeschlagen', e); }
+  migrate();
+}
+function migrate() {
+  const d = DEFAULTS();
+  for (const k in d) if (!(k in state)) state[k] = d[k];
+  state.settings = Object.assign(d.settings, state.settings || {});
+  state.counters = Object.assign(d.counters, state.counters || {});
+}
+function save() {
+  state.savedAt = Date.now();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error('Speichern fehlgeschlagen', e); toast('Speichern fehlgeschlagen','err'); }
+}
+
+function uid(p){ return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
+
+/* ---------- Helfer ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ if(typeof v==='number') return v; if(v==null||v==='') return 0; const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; }
+function eur(n){ return new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(num(n)); }
+function qm(n){ return new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(num(n)) + ' m²'; }
+function fdate(iso){ if(!iso) return '–'; const p=String(iso).split('-'); return p.length===3 ? `${p[2]}.${p[1]}.${p[0]}` : iso; }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function byId(arr,id){ return (arr||[]).find(x=>x.id===id); }
+function el(id){ return document.getElementById(id); }
+function val(id){ const e=el(id); return e ? e.value.trim() : ''; }
+function numval(id){ return num(val(id)); }
+
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- Auth / Rollen ---------- */
+function currentUser(){ return byId(state.employees, currentUserId); }
+function role(){ const u=currentUser(); return u ? u.role : null; }
+function can(perm){
+  const r = role(); if(!r) return false;
+  if(r==='admin') return true;
+  return (PERMS[perm]||[]).includes(r);
+}
+
+const DEMO_USERS = [
+  ['admin','Administrator','admin','admin'],
+  ['tob','Tobias Ober','tob','tob'],
+  ['pruefer','Petra Brandt','pruefer','pruefer'],
+  ['vermietung','Verena Stadler','vermietung','vermietung'],
+  ['gl','Gerhard Lindner','gl','gl'],
+  ['gf','Friederike Groß','gf','gf'],
+];
+// LV-Positionen je Gewerk: [Nr, Bezeichnung, Einheit, EP]
+const DEMO_LV = {
+  'Abbruch/Entkernung':[['AB.001','Bodenbelag aufnehmen und entsorgen','m²',12.50],['AB.002','Wandfliesen abschlagen','m²',18.00],['AB.003','Nichttragende Wand abbrechen','m²',35.00],['AB.004','Sanitärobjekte demontieren','St',45.00]],
+  'Trockenbau':[['TB.001','GK-Ständerwand, einfach beplankt','m²',48.00],['TB.002','Abgehängte Decke GK','m²',42.00],['TB.003','Vorsatzschale gedämmt','m²',38.00]],
+  'Elektro':[['EL.001','Steckdose setzen inkl. Leitung','St',65.00],['EL.002','Lichtschalter setzen','St',55.00],['EL.003','Zählerschrank erneuern','St',850.00],['EL.004','Leitung NYM verlegen','m',6.50]],
+  'Sanitär':[['SA.001','Waschtisch mit Armatur','St',380.00],['SA.002','Dusche bodengleich inkl. Ablauf','St',1200.00],['SA.003','WC wandhängend','St',450.00],['SA.004','Wasserleitung verlegen','m',28.00]],
+  'Heizung':[['HZ.001','Heizkörper Typ 22 inkl. Anschluss','St',420.00],['HZ.002','Fußbodenheizung verlegen','m²',65.00],['HZ.003','Thermostatventil tauschen','St',45.00]],
+  'Fliesen':[['FL.001','Bodenfliesen verlegen','m²',55.00],['FL.002','Wandfliesen verlegen','m²',60.00],['FL.003','Silikonfugen','m',6.00]],
+  'Maler':[['MA.001','Wände und Decken streichen','m²',9.50],['MA.002','Tapete entfernen','m²',6.50],['MA.003','Untergrund spachteln Q3','m²',12.00]],
+  'Bodenbelag':[['BO.001','Parkett Eiche verlegen','m²',75.00],['BO.002','Laminat verlegen','m²',32.00],['BO.003','Sockelleisten','m',8.50]],
+  'Fenster':[['FE.001','Kunststofffenster 2-fach inkl. Montage','St',650.00],['FE.002','Fensterbank innen','St',85.00],['FE.003','Rollladen elektrisch','St',380.00]],
+  'Türen':[['TU.001','Innentür inkl. Zarge','St',320.00],['TU.002','Wohnungseingangstür RC2','St',1450.00]],
+  'Küche':[['KU.001','Einbauküche Standard inkl. Geräte','St',6500.00],['KU.002','Spüle inkl. Armatur','St',350.00]],
+  'Schadstoffsanierung':[['SS.001','Asbest-Bodenbelag fachgerecht entfernen','m²',45.00],['SS.002','Entsorgung Gefahrstoff','t',380.00]],
+  'Reinigung':[['RE.001','Bauendreinigung','m²',4.50],['RE.002','Fensterreinigung','St',12.00]],
+  'Sonstiges':[['SO.001','Gerüststellung','m²',8.00],['SO.002','Container/Entsorgung','St',320.00]],
+};
+async function seedUsers(){
+  for(const [login,name,r,pw] of DEMO_USERS){
+    if(state.employees.some(e=>e.login===login)) continue;
+    state.employees.push({ id:uid('e'), login, name, role:r, email:login+'@wohnwert.example', passwordHash: await sha256(pw), createdAt:Date.now() });
+  }
+}
+async function seedUsersOnly(){ await seedUsers(); state.settings.firma=''; }
+
+async function seedDemo(){
+  await seedUsers();
+  state.settings.firma = 'WohnWert Immobilien GmbH';
+  state.settings.rentMode = 'muenchen';
+  const idOf = r => state.employees.find(e=>e.role===r).id;
+  const tobId=idOf('tob'), prueferId=idOf('pruefer'), vermId=idOf('vermietung'), glId=idOf('gl'), gfId=idOf('gf');
+
+  state.mietspiegel.push(
+    {id:uid('ms'),lage:'gut',wohnungstyp:'Standard',baujahrVon:'1949',baujahrBis:'1990',euroProQm:14.50,gueltigAb:'2025-01-01',createdAt:Date.now()},
+    {id:uid('ms'),lage:'zentrale gute',wohnungstyp:'Altbau',baujahrVon:'1900',baujahrBis:'1948',euroProQm:18.20,gueltigAb:'2025-01-01',createdAt:Date.now()}
+  );
+
+  const hvA={id:uid('hv'),name:'Hausverwaltung München-Süd GmbH',ansprechpartner:'Herr Bauer',telefon:'089 1234560',email:'info@hv-sued.example',strasse:'Lindwurmstr. 100',plz:'80337',ort:'München',notes:'',createdAt:Date.now()};
+  const hvB={id:uid('hv'),name:'Hausverwaltung Schwabing eG',ansprechpartner:'Frau Wagner',telefon:'089 9876540',email:'kontakt@hv-schwabing.example',strasse:'Hohenzollernstr. 10',plz:'80801',ort:'München',notes:'',createdAt:Date.now()};
+  state.hausverwaltungen.push(hvA,hvB);
+
+  const weA1={id:uid('we'),hausverwaltungId:hvA.id,ordnungszahl:'1001',name:'Wohnanlage Sendlinger Feld',strasse:'Plinganserstr. 40',plz:'81369',ort:'München',baujahr:'1985',lage:'gut',wohnungstyp:'Standard',notes:'',createdAt:Date.now()};
+  const weA2={id:uid('we'),hausverwaltungId:hvA.id,ordnungszahl:'1002',name:'Neubau Südpark',strasse:'Boschetsrieder Str. 12',plz:'81379',ort:'München',baujahr:'2016',lage:'durchschnitt',wohnungstyp:'Standard',notes:'',createdAt:Date.now()};
+  const weB1={id:uid('we'),hausverwaltungId:hvB.id,ordnungszahl:'2001',name:'Altbau Leopoldstraße',strasse:'Leopoldstr. 88',plz:'80802',ort:'München',baujahr:'1908',lage:'zentrale gute',wohnungstyp:'Altbau',notes:'',createdAt:Date.now()};
+  const weB2={id:uid('we'),hausverwaltungId:hvB.id,ordnungszahl:'2002',name:'Wohnhaus Hohenzollernstr.',strasse:'Hohenzollernstr. 25',plz:'80801',ort:'München',baujahr:'1962',lage:'gut',wohnungstyp:'Standard',notes:'',createdAt:Date.now()};
+  state.wirtschaftseinheiten.push(weA1,weA2,weB1,weB2);
+
+  const ans={};
+  [['Maler Wagner GmbH',['Maler']],['Elektro Huber GmbH',['Elektro']],['Sanitär & Heizung Meier',['Sanitär','Heizung']],
+   ['Fliesen Krause',['Fliesen','Bodenbelag']],['Trockenbau Schmitt',['Trockenbau','Abbruch/Entkernung']],
+   ['Fenster + Türen Bayer',['Fenster','Türen']],['Küchenstudio Lang',['Küche']],['Gebäudereinigung Sauber',['Reinigung','Schadstoffsanierung']]
+  ].forEach((row,i)=>{ const a={id:uid('an'),name:row[0],ansprechpartner:'',telefon:'089 '+(2000000+i),email:'',strasse:'',plz:'',ort:'München',gewerke:row[1],notes:'',createdAt:Date.now()}; state.auftragnehmer.push(a); ans[row[0]]=a; });
+
+  const lvByGewerk={};
+  GEWERKE.forEach(g=>{
+    const positionen=(DEMO_LV[g]||[]).map(r=>({id:uid('lvp'),nr:r[0],name:r[1],unit:r[2],price:r[3]}));
+    const lv={id:uid('lvl'),name:'LV '+g,gewerk:g,positionen,createdAt:Date.now()};
+    state.lvLists.push(lv); lvByGewerk[g]=lv;
+  });
+
+  // Favoriten-Beispiele setzen
+  ['Maler','Sanitär','Elektro'].forEach(gn=>{ const lv=lvByGewerk[gn]; if(lv&&lv.positionen[0]) lv.positionen[0].star=true; });
+  const mkGewerk=(g,anName,start,end,qtys,besch)=>{
+    const lv=lvByGewerk[g], an=ans[anName];
+    const positionen=(lv?lv.positionen:[]).map((pos,i)=>({id:uid('gp'),lvPosId:pos.id,lvListId:lv.id,nr:pos.nr,name:pos.name,unit:pos.unit,price:pos.price,qty:(qtys&&qtys[i]!=null)?qtys[i]:0})).filter(e=>e.qty>0);
+    return {id:uid('g'),gewerk:g,auftragnehmerId:an?an.id:'',lvListId:lv?lv.id:'',positionen,startDate:start,endDate:end,beschreibung:besch||''};
+  };
+  let pc=0; const pnum=()=>{ pc++; return `P-2026-${String(pc).padStart(3,'0')}`; };
+  const mkProject=o=>{ const p=Object.assign({id:uid('p'),nummer:pnum(),gewerke:[],mietpreis:{mode:'muenchen'},genehmigung:{history:[],comments:[]},dokumente:[],erstelltVon:tobId,createdAt:Date.now()},o); state.projects.push(p); return p; };
+  const hist=(p,chain)=>{ const map={pruefung:tobId,vermietung:prueferId,gl:vermId,gf:glId,genehmigt:gfId,abgelehnt:prueferId,entwurf:tobId}; const base=Date.now()-chain.length*86400000; chain.forEach((to,i)=>p.genehmigung.history.push({at:base+i*86400000,by:map[to]||tobId,to})); };
+  const muc=o=>({mode:'muenchen',muc:Object.assign(msDefaults(),o)});
+
+  // P1 — genehmigt → Archiv
+  const p1=mkProject({name:'Modernisierung Whg. 12',hausverwaltungId:hvA.id,wirtschaftseinheitId:weA1.id,me:'12',groesse:72.5,strasse:weA1.strasse,plz:weA1.plz,ort:weA1.ort,mieter:'Familie Meier',mieterKontakt:'0170 1112233',alteMiete:540,auszugsdatum:'2026-04-30',status:'genehmigt',genehmigtAt:Date.now()-5*86400000});
+  p1.gewerke=[ mkGewerk('Maler','Maler Wagner GmbH','2026-06-01','2026-06-10',[72.5,36,72.5],'Wände/Decken komplett'),
+    mkGewerk('Bodenbelag','Fliesen Krause','2026-06-11','2026-06-18',[50,0,45],'Parkett Wohn-/Schlafräume'),
+    mkGewerk('Sanitär','Sanitär & Heizung Meier','2026-06-08','2026-06-20',[1,1,1,15],'Bad komplett erneuert') ];
+  p1.mietpreis=muc({wohnlage:'gut',fussboden:'gut',kueche:{spuel:true},bezug:'mittel'});
+  hist(p1,['pruefung','vermietung','gl','gf','genehmigt']);
+
+  // P2 — in Prüfung → Prüfer-Eingang
+  const p2=mkProject({name:'Sanierung Altbau Whg. 3a',hausverwaltungId:hvB.id,wirtschaftseinheitId:weB1.id,me:'3a',groesse:95,strasse:weB1.strasse,plz:weB1.plz,ort:weB1.ort,mieter:'Herr Klein',mieterKontakt:'0171 2223344',alteMiete:780,auszugsdatum:'2026-05-15',status:'pruefung'});
+  p2.gewerke=[ mkGewerk('Abbruch/Entkernung','Trockenbau Schmitt','2026-07-01','2026-07-05',[95,20,6,4],'Entkernung'),
+    mkGewerk('Elektro','Elektro Huber GmbH','2026-07-06','2026-07-14',[12,8,1,120],'Elektro komplett neu'),
+    mkGewerk('Sanitär','Sanitär & Heizung Meier','2026-07-10','2026-07-22',[1,1,1,18],'Bad'),
+    mkGewerk('Fliesen','Fliesen Krause','2026-07-20','2026-07-26',[14,28,30],'Bad/Küche'),
+    mkGewerk('Maler','Maler Wagner GmbH','2026-07-25','2026-08-02',[95,48,95],'Maler') ];
+  p2.mietpreis=muc({wohnlage:'z_gut',haustyp:'gut_alt',fussboden:'gut',modFenster:true,bezug:'mittel'});
+  hist(p2,['pruefung']);
+
+  // P3 — Entwurf
+  const p3=mkProject({name:'Erstvermietung Südpark Whg. 8',hausverwaltungId:hvA.id,wirtschaftseinheitId:weA2.id,me:'8',groesse:58,strasse:weA2.strasse,plz:weA2.plz,ort:weA2.ort,mieter:'',mieterKontakt:'',alteMiete:0,auszugsdatum:'',status:'entwurf'});
+  p3.gewerke=[ mkGewerk('Maler','Maler Wagner GmbH','2026-08-01','2026-08-06',[58,0,58],'Erstanstrich'),
+    mkGewerk('Reinigung','Gebäudereinigung Sauber','2026-08-07','2026-08-08',[58,6],'Bauendreinigung') ];
+  p3.mietpreis=muc({wohnlage:'durchschnitt',bezug:'oben',aufschlagPct:10});
+
+  // P4 — bei Geschäftsleitung → GL-Eingang
+  const p4=mkProject({name:'Bad-Sanierung Whg. 5',hausverwaltungId:hvB.id,wirtschaftseinheitId:weB2.id,me:'5',groesse:64,strasse:weB2.strasse,plz:weB2.plz,ort:weB2.ort,mieter:'Frau Vogel',mieterKontakt:'0172 3334455',alteMiete:610,auszugsdatum:'2026-06-10',status:'vermietung'});
+  p4.gewerke=[ mkGewerk('Sanitär','Sanitär & Heizung Meier','2026-07-01','2026-07-12',[1,1,1,12],'Bad'),
+    mkGewerk('Fliesen','Fliesen Krause','2026-07-10','2026-07-16',[10,22,24],'Bad'),
+    mkGewerk('Heizung','Sanitär & Heizung Meier','2026-07-05','2026-07-09',[3,0,3],'Heizkörper') ];
+  p4.mietpreis=muc({wohnlage:'gut',fussboden:'einfach',bezug:'mittel'});
+  hist(p4,['pruefung','vermietung']);
+
+  // P5 — abgelehnt → Archiv
+  const p5=mkProject({name:'Komplettsanierung Whg. 1',hausverwaltungId:hvB.id,wirtschaftseinheitId:weB1.id,me:'1',groesse:110,strasse:weB1.strasse,plz:weB1.plz,ort:weB1.ort,mieter:'(leerstehend)',mieterKontakt:'',alteMiete:0,auszugsdatum:'',status:'abgelehnt'});
+  p5.gewerke=[ mkGewerk('Abbruch/Entkernung','Trockenbau Schmitt','2026-09-01','2026-09-06',[110,30,10,6],''),
+    mkGewerk('Trockenbau','Trockenbau Schmitt','2026-09-07','2026-09-15',[40,30,20],'') ];
+  p5.mietpreis=muc({wohnlage:'z_gut',haustyp:'gut_alt'});
+  p5.genehmigung.comments.push({at:Date.now()-2*86400000,by:prueferId,stage:'pruefung',text:'Abgelehnt: Kosten unverhältnismäßig, Amortisation über Zielschwelle.'});
+  hist(p5,['pruefung','abgelehnt']);
+
+  // P6 — bei Geschäftsführung → GF-Eingang
+  const p6=mkProject({name:'Dachgeschossausbau Whg. 9',hausverwaltungId:hvA.id,wirtschaftseinheitId:weA1.id,me:'9',groesse:88,strasse:weA1.strasse,plz:weA1.plz,ort:weA1.ort,mieter:'(leerstehend)',mieterKontakt:'',alteMiete:0,auszugsdatum:'',status:'gf'});
+  p6.gewerke=[ mkGewerk('Küche','Küchenstudio Lang','2026-08-15','2026-08-20',[1,1],'Einbauküche'),
+    mkGewerk('Elektro','Elektro Huber GmbH','2026-08-10','2026-08-18',[14,9,0,140],'Elektro'),
+    mkGewerk('Fenster','Fenster + Türen Bayer','2026-08-05','2026-08-12',[6,6,4],'Neue Fenster') ];
+  p6.mietpreis=muc({wohnlage:'gut',fussboden:'gut',modFenster:false,bezug:'mittel'});
+  hist(p6,['pruefung','vermietung','gl','gf']);
+
+  // P7 — bei Geschäftsleitung → GL-Eingang
+  const p7=mkProject({name:'Bad & Boden Whg. 4',hausverwaltungId:hvB.id,wirtschaftseinheitId:weB2.id,me:'4',groesse:70,strasse:weB2.strasse,plz:weB2.plz,ort:weB2.ort,mieter:'(leerstehend)',mieterKontakt:'',alteMiete:0,auszugsdatum:'',status:'gl'});
+  p7.gewerke=[ mkGewerk('Fliesen','Fliesen Krause','2026-09-01','2026-09-08',[12,24,28],'Bad'),
+    mkGewerk('Bodenbelag','Fliesen Krause','2026-09-09','2026-09-14',[40,0,30],'Wohnräume') ];
+  p7.mietpreis=muc({wohnlage:'gut',fussboden:'gut',bezug:'mittel'});
+  hist(p7,['pruefung','vermietung','gl']);
+
+  state.counters.project = pc;
+}
+
+async function seedIfEmpty(){
+  if(state.employees.length) return;
+  await seedDemo();
+  save();
+}
+
+async function doLogin(){
+  const login = val('loginUser').toLowerCase();
+  const pw = val('loginPass');
+  const u = state.employees.find(e => e.login.toLowerCase()===login);
+  if(!u){ toast('Benutzer nicht gefunden','err'); return; }
+  const h = await sha256(pw);
+  if(h !== u.passwordHash){ toast('Falsches Passwort','err'); return; }
+  currentUserId = u.id;
+  localStorage.setItem(SESSION_KEY, u.id);
+  showApp();
+}
+function logout(){ currentUserId=null; localStorage.removeItem(SESSION_KEY); renderLogin(); el('appView').style.display='none'; }
+
+/* ---------- Boot ---------- */
+async function boot(){
+  loadState();
+  await seedIfEmpty();
+  const sid = localStorage.getItem(SESSION_KEY);
+  if(sid && byId(state.employees, sid)){ currentUserId = sid; showApp(); }
+  else renderLogin();
+}
+
+function renderLogin(){
+  el('appView').style.display='none';
+  el('loginView').style.display='flex';
+  el('loginView').innerHTML = `
+    <div class="login-card">
+      <h1>${esc(state.settings.appTitle)}</h1>
+      <div class="sub">Internes Freigabe-Tool für Modernisierungs-Genehmigungen</div>
+      <label class="fld"><span>Benutzer</span><input id="loginUser" autocomplete="username" placeholder="z. B. tob"></label>
+      <label class="fld"><span>Passwort</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="Passwort"></label>
+      <button style="width:100%;padding:11px" onclick="doLogin()">Anmelden</button>
+      <div class="login-hint">Demo-Zugänge (Benutzer = Passwort): <b>admin, tob, pruefer, gl, gf, vermietung</b>. Passwörter in den Einstellungen änderbar.</div>
+    </div>`;
+  el('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  el('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') el('loginPass').focus(); });
+}
+
+function showApp(){
+  el('loginView').style.display='none';
+  el('appView').style.display='block';
+  const u = currentUser();
+  el('appTitle').textContent = state.settings.appTitle;
+  el('userName').textContent = u.name;
+  el('userRole').textContent = ROLES[u.role] ? ROLES[u.role].short : u.role;
+  if(!isTabVisible(currentTab)) currentTab='dashboard';
+  renderSidebar();
+  render();
+}
+
+/* ---------- Navigation ---------- */
+const NAV = [
+  { grp:'Arbeit' },
+  { id:'dashboard', label:'Übersicht', ic:'🏠' },
+  { id:'projects',  label:'Projekte', ic:'📁' },
+  { id:'antraege',  label:'Genehmigungsanträge', ic:'✅' },
+  { id:'archiv',    label:'Archiv', ic:'🗄️' },
+  { grp:'Stammdaten' },
+  { id:'hv',        label:'Hausverwaltungen & WE', ic:'🏢' },
+  { id:'auftragnehmer', label:'Auftragnehmer', ic:'👷' },
+  { id:'lv',        label:'Leistungsverzeichnisse', ic:'📋' },
+  { id:'mietspiegel', label:'Mietspiegel', ic:'📈' },
+  { id:'mitarbeiter', label:'Mitarbeiter', ic:'👥', perm:'manageUsers' },
+  { grp:'Auswertung' },
+  { id:'auswertungen', label:'Auswertungen', ic:'📊', perm:'viewAuswertungen' },
+  { grp:'System' },
+  { id:'einstellungen', label:'Einstellungen', ic:'⚙️', perm:'manageSettings' },
+];
+
+function isTabVisible(id){
+  const item = NAV.find(n=>n.id===id);
+  if(!item) return false;
+  if(item.perm) return can(item.perm);
+  return true;
+}
+
+function antragInboxCount(){
+  // Anzahl der für meine Rolle aktionsfähigen Anträge
+  const r = role();
+  const map = { pruefung:'pruefer', vermietung:'vermietung', gl:'gl', gf:'gf' };
+  return state.projects.filter(p => map[p.status] && (r==='admin' || r===map[p.status])).length;
+}
+
+function renderSidebar(){
+  let html='';
+  for(let i=0;i<NAV.length;i++){
+    const item=NAV[i];
+    if(item.grp){
+      let any=false;
+      for(let j=i+1;j<NAV.length && !NAV[j].grp;j++){ if(!NAV[j].perm || can(NAV[j].perm)){ any=true; break; } }
+      if(any) html += `<div class="grp">${item.grp}</div>`;
+      continue;
+    }
+    if(item.perm && !can(item.perm)) continue;
+    const active = item.id===currentTab ? ' active':'';
+    let cnt='';
+    if(item.id==='antraege'){ const c=antragInboxCount(); if(c) cnt=`<span class="cnt">${c}</span>`; }
+    if(item.id==='projects'){ const c=myUnread().length; if(c) cnt=`<span class="cnt">${c}</span>`; }
+    html += `<div class="navitem${active}" onclick="switchTab('${item.id}')"><span class="ic">${item.ic}</span><span>${esc(item.label)}</span>${cnt}</div>`;
+  }
+  el('sidebar').innerHTML = html;
+}
+
+function switchTab(id){
+  if(!isTabVisible(id)) return;
+  currentTab = id;
+  openProjectId = null; // verlasse Projektdetail
+  lvEditingId = null;   // verlasse LV-Editor
+  renderSidebar();
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Render-Dispatch ---------- */
+function render(){
+  const m = el('main');
+  switch(currentTab){
+    case 'dashboard':    m.innerHTML = renderDashboard(); break;
+    case 'projects':     m.innerHTML = openProjectId ? renderProjectDetail() : renderProjects(); break;
+    case 'antraege':     m.innerHTML = openProjectId ? renderProjectDetail() : renderAntraege(); break;
+    case 'archiv':       m.innerHTML = openProjectId ? renderProjectDetail() : renderArchiv(); break;
+    case 'hv':           m.innerHTML = renderHV(); break;
+    case 'auftragnehmer':m.innerHTML = renderAuftragnehmer(); break;
+    case 'lv':           m.innerHTML = renderLV(); break;
+    case 'mietspiegel':  m.innerHTML = renderMietspiegel(); break;
+    case 'mitarbeiter':  m.innerHTML = renderMitarbeiter(); break;
+    case 'auswertungen': m.innerHTML = renderAuswertungen(); break;
+    case 'einstellungen':m.innerHTML = renderSettings(); break;
+    default:             m.innerHTML = stub('—','Unbekannter Tab.');
+  }
+}
+function stub(title,msg){ return `<div class="page-head"><h2>${esc(title)}</h2></div><div class="card"><div class="empty">${esc(msg)}</div></div>`; }
+
+/* ---------- Modal ---------- */
+function openModal(title, body, footer, wide){
+  el('modalBox').className = 'modal' + (wide?' wide':'');
+  el('modalBox').innerHTML = `
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="x" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-foot">${footer||'<button class="secondary" onclick="closeModal()">Schließen</button>'}</div>`;
+  el('modalRoot').classList.add('open');
+}
+function closeModal(){ el('modalRoot').classList.remove('open'); el('modalBox').innerHTML=''; }
+el('modalRoot').addEventListener('click', e=>{ if(e.target.id==='modalRoot') closeModal(); });
+
+function toast(msg, kind){
+  const t=document.createElement('div'); t.className='toast'+(kind?(' '+kind):''); t.textContent=msg;
+  el('toastRoot').appendChild(t); setTimeout(()=>t.remove(), 2600);
+}
+function confirmDel(msg, onYes){
+  openModal('Bestätigen', `<p>${esc(msg)}</p>`,
+    `<button class="secondary" onclick="closeModal()">Abbrechen</button>
+     <button class="danger" id="cfmYes">Löschen</button>`);
+  el('cfmYes').onclick = ()=>{ closeModal(); onYes(); };
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const mine = visibleProjects();
+  const byStatus = {};
+  for(const s in STATUS) byStatus[s]=0;
+  mine.forEach(p=> byStatus[p.status]=(byStatus[p.status]||0)+1);
+  const inbox = antragInboxCount();
+  const u = currentUser();
+  let inboxCard='';
+  if(inbox){
+    inboxCard = `<div class="card" style="border-left:4px solid var(--warn)">
+      <h2>Zu erledigen</h2>
+      <p>Es ${inbox===1?'liegt':'liegen'} <b>${inbox}</b> Genehmigungsantr${inbox===1?'ag':'äge'} für dich zur Bearbeitung vor.
+      <button class="small warn" style="margin-left:8px" onclick="switchTab('antraege')">Anträge öffnen</button></p>
+    </div>`;
+  }
+  return `
+    <div class="page-head"><h2>Willkommen, ${esc(u.name)}</h2>${state.settings.firma?`<span class="muted">${esc(state.settings.firma)} · ${esc(ROLES[u.role]?ROLES[u.role].label:u.role)}</span>`:''}</div>
+    ${inboxCard}
+    <div class="kpi-row">
+      <div class="kpi"><div class="v">${mine.filter(p=>!isArchived(p)).length}</div><div class="l">Laufende Projekte${role()==='tob'?' (eigene)':''}</div></div>
+      <div class="kpi"><div class="v">${byStatus.entwurf||0}</div><div class="l">Entwürfe</div></div>
+      <div class="kpi"><div class="v">${(byStatus.eingereicht||0)+(byStatus.pruefung||0)+(byStatus.gl||0)+(byStatus.gf||0)}</div><div class="l">In Freigabe</div></div>
+      <div class="kpi"><div class="v">${(byStatus.genehmigt||0)+(byStatus.abgelehnt||0)}</div><div class="l">Im Archiv</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Stammdaten</h2>
+        <table class="tbl">
+          <tr><td>Hausverwaltungen</td><td class="num">${state.hausverwaltungen.length}</td></tr>
+          <tr><td>Wirtschaftseinheiten</td><td class="num">${state.wirtschaftseinheiten.length}</td></tr>
+          <tr><td>Auftragnehmer</td><td class="num">${state.auftragnehmer.length}</td></tr>
+          <tr><td>Leistungsverzeichnisse</td><td class="num">${state.lvLists.length}</td></tr>
+          <tr><td>Mietspiegel-Einträge</td><td class="num">${state.mietspiegel.length}</td></tr>
+        </table>
+      </div>
+      <div class="card"><h2>Schnellzugriff</h2>
+        <div class="row" style="flex-direction:column">
+          ${can('createProject')?`<button onclick="openCreateProject()">＋ Neues Projekt</button>`:''}
+          <button class="secondary" onclick="switchTab('projects')">Projekte ansehen</button>
+          <button class="secondary" onclick="switchTab('antraege')">Genehmigungsanträge</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   HAUSVERWALTUNGEN & WIRTSCHAFTSEINHEITEN
+   ============================================================ */
+function renderHV(){
+  const canEdit = can('manageHV');
+  const hvRows = state.hausverwaltungen.length ? state.hausverwaltungen.map(h=>{
+    const weCount = state.wirtschaftseinheiten.filter(w=>w.hausverwaltungId===h.id).length;
+    return `<tr>
+      <td><b>${esc(h.name)}</b></td>
+      <td>${esc(h.ansprechpartner||'')}</td>
+      <td>${esc([h.plz,h.ort].filter(Boolean).join(' '))}</td>
+      <td class="num">${weCount}</td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="openHV('${h.id}')">✎</button><button class="ghost small" onclick="delHV('${h.id}')">🗑</button>`:''}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="5"><div class="empty">Noch keine Hausverwaltungen.</div></td></tr>`;
+
+  const weRows = state.wirtschaftseinheiten.length ? state.wirtschaftseinheiten.map(w=>{
+    const hv = byId(state.hausverwaltungen, w.hausverwaltungId);
+    return `<tr>
+      <td>${esc(w.ordnungszahl||'')}</td>
+      <td><b>${esc(w.name)}</b></td>
+      <td>${esc(hv?hv.name:'–')}</td>
+      <td>${esc([w.strasse, [w.plz,w.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</td>
+      <td>${esc(w.baujahr||'')}</td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="openWE('${w.id}')">✎</button><button class="ghost small" onclick="delWE('${w.id}')">🗑</button>`:''}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6"><div class="empty">Noch keine Wirtschaftseinheiten.</div></td></tr>`;
+
+  return `
+    <div class="page-head"><h2>Hausverwaltungen & Wirtschaftseinheiten</h2></div>
+    <div class="card">
+      <div class="toolbar"><h2 style="margin:0;flex:1">Hausverwaltungen</h2>
+        ${canEdit?`<button class="small" onclick="openHV()">＋ Hausverwaltung</button>`:''}</div>
+      <table class="tbl"><thead><tr><th>Name</th><th>Ansprechpartner</th><th>Ort</th><th class="num">WE</th><th></th></tr></thead>
+      <tbody>${hvRows}</tbody></table>
+    </div>
+    <div class="card">
+      <div class="toolbar"><h2 style="margin:0;flex:1">Wirtschaftseinheiten</h2>
+        ${canEdit?`<button class="small" onclick="openWE()">＋ Wirtschaftseinheit</button>`:''}</div>
+      <table class="tbl"><thead><tr><th>Ordnungszahl</th><th>Name</th><th>Hausverwaltung</th><th>Adresse</th><th>Baujahr</th><th></th></tr></thead>
+      <tbody>${weRows}</tbody></table>
+    </div>`;
+}
+
+function openHV(id){
+  const h = id ? byId(state.hausverwaltungen,id) : {};
+  openModal(id?'Hausverwaltung bearbeiten':'Neue Hausverwaltung', `
+    <label class="fld"><span>Name *</span><input id="hvName" value="${esc(h.name||'')}"></label>
+    <label class="fld"><span>Ansprechpartner</span><input id="hvAP" value="${esc(h.ansprechpartner||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>Telefon</span><input id="hvTel" value="${esc(h.telefon||'')}"></label>
+      <label class="fld"><span>E-Mail</span><input id="hvMail" value="${esc(h.email||'')}"></label>
+    </div>
+    <label class="fld"><span>Straße</span><input id="hvStr" value="${esc(h.strasse||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>PLZ</span><input id="hvPlz" value="${esc(h.plz||'')}"></label>
+      <label class="fld"><span>Ort</span><input id="hvOrt" value="${esc(h.ort||'')}"></label>
+    </div>
+    <label class="fld"><span>Notizen</span><textarea id="hvNotes">${esc(h.notes||'')}</textarea></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveHV('${id||''}')">Speichern</button>`);
+}
+function saveHV(id){
+  const name=val('hvName'); if(!name){ toast('Name fehlt','err'); return; }
+  let h = id?byId(state.hausverwaltungen,id):null;
+  if(!h){ h={id:uid('hv'),createdAt:Date.now()}; state.hausverwaltungen.push(h); }
+  Object.assign(h,{ name, ansprechpartner:val('hvAP'), telefon:val('hvTel'), email:val('hvMail'),
+    strasse:val('hvStr'), plz:val('hvPlz'), ort:val('hvOrt'), notes:val('hvNotes') });
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+function delHV(id){
+  const weCount = state.wirtschaftseinheiten.filter(w=>w.hausverwaltungId===id).length;
+  if(weCount){ toast('Erst die zugehörigen Wirtschaftseinheiten entfernen','err'); return; }
+  confirmDel('Hausverwaltung wirklich löschen?', ()=>{ state.hausverwaltungen=state.hausverwaltungen.filter(h=>h.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+
+function openWE(id){
+  const w = id ? byId(state.wirtschaftseinheiten,id) : {};
+  const hvOpts = state.hausverwaltungen.map(h=>`<option value="${h.id}" ${w.hausverwaltungId===h.id?'selected':''}>${esc(h.name)}</option>`).join('');
+  openModal(id?'Wirtschaftseinheit bearbeiten':'Neue Wirtschaftseinheit', `
+    <div class="grid2">
+      <label class="fld"><span>Ordnungszahl</span><input id="weOrd" value="${esc(w.ordnungszahl||'')}"></label>
+      <label class="fld"><span>Hausverwaltung *</span><select id="weHV"><option value="">– wählen –</option>${hvOpts}</select></label>
+    </div>
+    <label class="fld"><span>Name / Bezeichnung *</span><input id="weName" value="${esc(w.name||'')}"></label>
+    <label class="fld"><span>Straße</span><input id="weStr" value="${esc(w.strasse||'')}"></label>
+    <div class="grid3">
+      <label class="fld"><span>PLZ</span><input id="wePlz" value="${esc(w.plz||'')}"></label>
+      <label class="fld"><span>Ort</span><input id="weOrt" value="${esc(w.ort||'')}"></label>
+      <label class="fld"><span>Baujahr</span><input id="weBj" value="${esc(w.baujahr||'')}"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Lage</span><input id="weLage" value="${esc(w.lage||'')}" placeholder="z. B. mittel / gut"></label>
+      <label class="fld"><span>Wohnungstyp</span><input id="weTyp" value="${esc(w.wohnungstyp||'')}" placeholder="z. B. Standard"></label>
+    </div>
+    <label class="fld"><span>Notizen</span><textarea id="weNotes">${esc(w.notes||'')}</textarea></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveWE('${id||''}')">Speichern</button>`);
+}
+function saveWE(id){
+  const name=val('weName'), hvId=val('weHV');
+  if(!name){ toast('Name fehlt','err'); return; }
+  if(!hvId){ toast('Hausverwaltung wählen','err'); return; }
+  let w = id?byId(state.wirtschaftseinheiten,id):null;
+  if(!w){ w={id:uid('we'),createdAt:Date.now()}; state.wirtschaftseinheiten.push(w); }
+  Object.assign(w,{ name, hausverwaltungId:hvId, ordnungszahl:val('weOrd'), strasse:val('weStr'),
+    plz:val('wePlz'), ort:val('weOrt'), baujahr:val('weBj'), lage:val('weLage'), wohnungstyp:val('weTyp'), notes:val('weNotes') });
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+function delWE(id){
+  const used = state.projects.filter(p=>p.wirtschaftseinheitId===id).length;
+  if(used){ toast('WE wird in Projekten verwendet','err'); return; }
+  confirmDel('Wirtschaftseinheit wirklich löschen?', ()=>{ state.wirtschaftseinheiten=state.wirtschaftseinheiten.filter(w=>w.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+
+/* ============================================================
+   AUFTRAGNEHMER
+   ============================================================ */
+function renderAuftragnehmer(){
+  const canEdit = can('manageAuftragnehmer');
+  const rows = state.auftragnehmer.length ? state.auftragnehmer.map(a=>`
+    <tr>
+      <td><b>${esc(a.name)}</b></td>
+      <td>${esc(a.ansprechpartner||'')}</td>
+      <td>${esc((a.gewerke||[]).join(', '))}</td>
+      <td>${esc([a.plz,a.ort].filter(Boolean).join(' '))}</td>
+      <td>${esc(a.telefon||'')}</td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="openAN('${a.id}')">✎</button><button class="ghost small" onclick="delAN('${a.id}')">🗑</button>`:''}</td>
+    </tr>`).join('') : `<tr><td colspan="6"><div class="empty">Noch keine Auftragnehmer.</div></td></tr>`;
+  return `
+    <div class="page-head"><h2>Auftragnehmer</h2>${canEdit?`<button onclick="openAN()">＋ Auftragnehmer</button>`:''}</div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Firma</th><th>Ansprechpartner</th><th>Gewerke</th><th>Ort</th><th>Telefon</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+function openAN(id){
+  const a = id?byId(state.auftragnehmer,id):{};
+  const gw = a.gewerke||[];
+  const chk = GEWERKE.map(g=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-size:12px;font-weight:500">
+    <input type="checkbox" style="width:auto" value="${esc(g)}" ${gw.includes(g)?'checked':''} class="anGw"> ${esc(g)}</label>`).join('');
+  openModal(id?'Auftragnehmer bearbeiten':'Neuer Auftragnehmer', `
+    <label class="fld"><span>Firma *</span><input id="anName" value="${esc(a.name||'')}"></label>
+    <label class="fld"><span>Ansprechpartner</span><input id="anAP" value="${esc(a.ansprechpartner||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>Telefon</span><input id="anTel" value="${esc(a.telefon||'')}"></label>
+      <label class="fld"><span>E-Mail</span><input id="anMail" value="${esc(a.email||'')}"></label>
+    </div>
+    <label class="fld"><span>Straße</span><input id="anStr" value="${esc(a.strasse||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>PLZ</span><input id="anPlz" value="${esc(a.plz||'')}"></label>
+      <label class="fld"><span>Ort</span><input id="anOrt" value="${esc(a.ort||'')}"></label>
+    </div>
+    <label class="fld"><span>Gewerke</span><div style="padding:6px 0">${chk}</div></label>
+    <label class="fld"><span>Notizen</span><textarea id="anNotes">${esc(a.notes||'')}</textarea></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveAN('${id||''}')">Speichern</button>`);
+}
+function saveAN(id){
+  const name=val('anName'); if(!name){ toast('Firma fehlt','err'); return; }
+  const gewerke=[...document.querySelectorAll('.anGw:checked')].map(c=>c.value);
+  let a=id?byId(state.auftragnehmer,id):null;
+  if(!a){ a={id:uid('an'),createdAt:Date.now()}; state.auftragnehmer.push(a); }
+  Object.assign(a,{ name, ansprechpartner:val('anAP'), telefon:val('anTel'), email:val('anMail'),
+    strasse:val('anStr'), plz:val('anPlz'), ort:val('anOrt'), gewerke, notes:val('anNotes') });
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+function delAN(id){
+  confirmDel('Auftragnehmer wirklich löschen?', ()=>{ state.auftragnehmer=state.auftragnehmer.filter(a=>a.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+
+/* ============================================================
+   LEISTUNGSVERZEICHNISSE (LV)
+   ============================================================ */
+let lvEditingId = null;
+function renderLV(){
+  const canEdit = can('manageLV');
+  if(lvEditingId){ return renderLVEditor(canEdit); }
+  const sorted = state.lvLists.slice().sort((a,b)=>{
+    const ai=GEWERKE.indexOf(a.gewerk), bi=GEWERKE.indexOf(b.gewerk);
+    return (ai<0?999:ai)-(bi<0?999:bi) || String(a.gewerk||'').localeCompare(b.gewerk||'') || String(a.name||'').localeCompare(b.name||'');
+  });
+  let lastG=null, rows='';
+  if(sorted.length){
+    sorted.forEach(l=>{
+      if((l.gewerk||'')!==lastG){ lastG=l.gewerk||''; rows+=`<tr><td colspan="4" style="background:#eef1f5;font-weight:700;color:var(--navy)">${esc(l.gewerk||'(ohne Gewerk)')}</td></tr>`; }
+      const favs=(l.positionen||[]).filter(p=>p.star).length;
+      rows+=`<tr class="clickable" onclick="lvEditingId='${l.id}';render()">
+        <td><b>${esc(l.name)}</b></td>
+        <td class="num">${(l.positionen||[]).length}</td>
+        <td class="num">${favs?('⭐ '+favs):'–'}</td>
+        <td class="num">${canEdit?`<button class="ghost small" onclick="event.stopPropagation();delLV('${l.id}')">🗑</button>`:''}</td>
+      </tr>`;
+    });
+  } else { rows=`<tr><td colspan="4"><div class="empty">Noch keine Leistungsverzeichnisse.</div></td></tr>`; }
+  return `
+    <div class="page-head"><h2>Leistungsverzeichnisse <span class="muted small">(nach Gewerk)</span></h2>
+      <div class="toolbar">
+        <button class="secondary small" onclick="exportLvCsv()">⬇ LV-Export (CSV)</button>
+        ${canEdit?`<button class="secondary small" onclick="el('lvImport').click()">⬆ LV-Import (CSV)</button><input type="file" id="lvImport" accept=".csv,text/csv" style="display:none" onchange="importLvCsv(this.files[0])">`:''}
+        ${canEdit?`<button onclick="openLVNew()">＋ Neues LV</button>`:''}
+      </div>
+    </div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>LV-Liste</th><th class="num">Positionen</th><th class="num">Favoriten</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <p class="muted small" style="margin-top:8px">LV werden je Gewerk gepflegt (wie im WERKFLOW-Programm). Export/Import als CSV — Spalten: Gewerk; Liste; Pos-Nr; Bezeichnung; Einheit; EP; Favorit.</p>
+    </div>`;
+}
+function openLVNew(){
+  const gwOpts = GEWERKE.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  openModal('Neues Leistungsverzeichnis', `
+    <label class="fld"><span>Name *</span><input id="lvName" placeholder="z. B. Maler Standard"></label>
+    <label class="fld"><span>Gewerk</span><select id="lvGewerk">${gwOpts}</select></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveLVNew()">Anlegen</button>`);
+}
+function saveLVNew(){
+  const name=val('lvName'); if(!name){ toast('Name fehlt','err'); return; }
+  const l={ id:uid('lvl'), name, gewerk:val('lvGewerk'), positionen:[], createdAt:Date.now() };
+  state.lvLists.push(l); save(); closeModal(); lvEditingId=l.id; render();
+}
+function delLV(id){
+  confirmDel('Leistungsverzeichnis wirklich löschen?', ()=>{ state.lvLists=state.lvLists.filter(l=>l.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+// Gewerk-Schlüssel (WERKFLOW tradeKey) → Klartext-Gewerk
+const TRADE_MAP={maler:'Maler',parkett:'Bodenbelag',boden:'Bodenbelag',bodenbelag:'Bodenbelag',sanitaer:'Sanitär','sanitär':'Sanitär',elektro:'Elektro',fliesen:'Fliesen',trockenbau:'Trockenbau',heizung:'Heizung',fenster:'Fenster',tueren:'Türen','türen':'Türen',kueche:'Küche','küche':'Küche',abbruch:'Abbruch/Entkernung',entkernung:'Abbruch/Entkernung',reinigung:'Reinigung',schadstoff:'Schadstoffsanierung'};
+function exportLvCsv(){
+  const head=['Gewerk','Liste','Pos-Nr','Bezeichnung','Einheit','EP','Favorit'];
+  const cl=s=>String(s==null?'':s).replace(/[;\r\n]/g,' ').trim();
+  const sorted=state.lvLists.slice().sort((a,b)=>{ const ai=GEWERKE.indexOf(a.gewerk),bi=GEWERKE.indexOf(b.gewerk); return (ai<0?999:ai)-(bi<0?999:bi) || String(a.name||'').localeCompare(b.name||''); });
+  const lines=[head.join(';')];
+  sorted.forEach(l=>(l.positionen||[]).forEach(p=> lines.push([cl(l.gewerk),cl(l.name),cl(p.nr),cl(p.name),cl(p.unit),num(p.price).toFixed(2).replace('.',','),p.star?'1':''].join(';')) ));
+  if(lines.length===1){ toast('Keine LV-Positionen vorhanden','err'); return; }
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=`lv_positionen-${todayISO()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  toast('LV exportiert','ok');
+}
+function importLvCsv(file){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+    // BOM weg, Zeilenenden normalisieren (deckungsgleich zu WERKFLOW)
+    const text=String(rd.result).replace(/^﻿/,'').replace(/\r\n?/g,'\n');
+    const allLines=text.split('\n');
+    // Trenner automatisch erkennen: ; , Tab | (häufigster in der Kopfzeile)
+    const head0=allLines.find(l=>l.trim().length)||'';
+    let sep=';',best=-1; [';',',','\t','|'].forEach(c=>{ const n=head0.split(c).length-1; if(n>best){best=n;sep=c;} });
+    // Eine CSV-Zeile in Felder zerlegen (mit Anführungszeichen "" und eingebettetem Trenner)
+    const splitRow=line=>{ const out=[]; let cur='',q=false;
+      for(let i=0;i<line.length;i++){ const ch=line[i];
+        if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+        else { if(ch==='"') q=true; else if(ch===sep){ out.push(cur); cur=''; } else cur+=ch; } }
+      out.push(cur); return out.map(s=>s.trim()); };
+    const rowsArr=allLines.filter(l=>l.trim().length).map(splitRow);
+    if(rowsArr.length<2){ toast('Datei leer oder ohne Daten','err'); return; }
+    const head=rowsArr[0].map(h=>h.toLowerCase());
+    const col=(...names)=> head.findIndex(h=> names.some(n=> h.includes(n)));
+    const ci={ gewerk:col('gewerk'), liste:col('liste'), nr:col('pos-nr','pos.','nr'), name:col('bezeichn','name','leistung'), unit:col('einheit'), price:col('ep','preis'), star:col('favorit','stern') };
+    if(ci.name<0){ toast('Spalte „Bezeichnung" nicht gefunden','err'); return; }
+    const parsed=[];
+    for(let i=1;i<rowsArr.length;i++){ const c=rowsArr[i]; const nm=(c[ci.name]||'').trim(); if(!nm) continue;
+      parsed.push({ gewerkRaw:(ci.gewerk>=0?c[ci.gewerk]:'')||'', liste:((ci.liste>=0?c[ci.liste]:'')||'LV-Import').trim(),
+        nr:(ci.nr>=0?c[ci.nr]:'').trim(), name:nm, unit:(ci.unit>=0?c[ci.unit]:'').trim(),
+        price: ci.price>=0?num(c[ci.price]):0, star: ci.star>=0 && /^(1|ja|x|true|⭐)/i.test((c[ci.star]||'').trim()) });
+    }
+    if(!parsed.length){ toast('Keine Positionen gefunden','err'); return; }
+    confirmAction('LV importieren', `${parsed.length} Positionen importieren? Bestehende LV-Listen mit gleichem Namen + Gewerk werden ergänzt, neue angelegt.`, 'Importieren','success', ()=>{
+      let added=0;
+      parsed.forEach(r=>{
+        const gw = TRADE_MAP[(r.gewerkRaw||'').trim().toLowerCase()] || (r.gewerkRaw||'').trim() || 'Sonstiges';
+        let lv=state.lvLists.find(l=> (l.name||'')===r.liste && (l.gewerk||'')===gw);
+        if(!lv){ lv={id:uid('lvl'),name:r.liste||('LV '+gw),gewerk:gw,positionen:[],createdAt:Date.now()}; state.lvLists.push(lv); }
+        if(!lv.positionen.some(p=> (p.nr||'')===r.nr && (p.name||'')===r.name)){
+          lv.positionen.push({id:uid('lvp'),nr:r.nr,name:r.name,unit:r.unit,price:num(r.price),star:!!r.star}); added++;
+        }
+      });
+      save(); render(); toast(added+' Positionen importiert','ok');
+    });
+  }catch(e){ console.error('LV-Import',e); toast('Import fehlgeschlagen','err'); } };
+  rd.readAsText(file);
+}
+function renderLVEditor(canEdit){
+  const l = byId(state.lvLists, lvEditingId);
+  if(!l){ lvEditingId=null; return renderLV(); }
+  const rows = (l.positionen||[]).map((p,i)=>`
+    <tr>
+      <td style="width:34px"><button class="ghost small" onclick="toggleLvStar('${l.id}','${p.id}')" title="Als Favorit markieren">${p.star?'⭐':'☆'}</button></td>
+      <td style="width:90px"><input value="${esc(p.nr||'')}" ${canEdit?'':'disabled'} onchange="updLvPos('${p.id}','nr',this.value)"></td>
+      <td><input value="${esc(p.name||'')}" ${canEdit?'':'disabled'} onchange="updLvPos('${p.id}','name',this.value)"></td>
+      <td style="width:80px"><input value="${esc(p.unit||'')}" ${canEdit?'':'disabled'} onchange="updLvPos('${p.id}','unit',this.value)"></td>
+      <td style="width:110px" class="num"><input type="number" step="0.01" value="${p.price!=null?p.price:''}" ${canEdit?'':'disabled'} onchange="updLvPos('${p.id}','price',this.value)"></td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="delLvPos('${p.id}')">🗑</button>`:''}</td>
+    </tr>`).join('') || `<tr><td colspan="6"><div class="empty">Noch keine Positionen.</div></td></tr>`;
+  return `
+    <div class="page-head">
+      <h2><button class="ghost" onclick="lvEditingId=null;render()">← LV-Liste</button> ${esc(l.name)} <span class="pill gray">${esc(l.gewerk||'')}</span></h2>
+      ${canEdit?`<button class="small" onclick="addLvPos()">＋ Position</button>`:''}
+    </div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th></th><th>Pos-Nr</th><th>Bezeichnung</th><th>Einheit</th><th class="num">EP (netto)</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <p class="muted small" style="margin-top:10px">Nur Positionspreise (Gesamt-EP) — keine Lohn-/Material-Aufteilung. ⭐ markiert Favoriten, die bei der Positionssuche im Gewerk oben erscheinen.</p>
+    </div>`;
+}
+function addLvPos(){
+  const l=byId(state.lvLists,lvEditingId); l.positionen.push({id:uid('lvp'),nr:'',name:'',unit:'',price:0}); save(); render();
+}
+function updLvPos(pid,field,value){
+  const l=byId(state.lvLists,lvEditingId); const p=byId(l.positionen,pid); if(!p) return;
+  p[field] = field==='price'? num(value) : value; save();
+}
+function delLvPos(pid){
+  const l=byId(state.lvLists,lvEditingId); l.positionen=l.positionen.filter(p=>p.id!==pid); save(); render();
+}
+
+/* ============================================================
+   MIETSPIEGEL
+   ============================================================ */
+function renderMietspiegel(){
+  const canEdit = can('manageMietspiegel');
+  const rows = state.mietspiegel.length ? state.mietspiegel.map(m=>`
+    <tr>
+      <td>${esc(m.lage||'')}</td>
+      <td>${esc(m.wohnungstyp||'')}</td>
+      <td>${m.baujahrVon||m.baujahrBis?esc(`${m.baujahrVon||''}–${m.baujahrBis||''}`):''}</td>
+      <td class="num">${eur(m.euroProQm)}</td>
+      <td>${fdate(m.gueltigAb)}</td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="openMS('${m.id}')">✎</button><button class="ghost small" onclick="delMS('${m.id}')">🗑</button>`:''}</td>
+    </tr>`).join('') : `<tr><td colspan="6"><div class="empty">Noch keine Mietspiegel-Einträge.</div></td></tr>`;
+  return `
+    <div class="page-head"><h2>Mietspiegel</h2>${canEdit?`<button onclick="openMS()">＋ Eintrag</button>`:''}</div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Lage</th><th>Wohnungstyp</th><th>Baujahr</th><th class="num">€/m²</th><th>Gültig ab</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <p class="muted small" style="margin-top:10px">Wird für die Mietpreisberechnung (Modus „Aus Mietspiegel") herangezogen.</p>
+    </div>`;
+}
+function openMS(id){
+  const m=id?byId(state.mietspiegel,id):{};
+  openModal(id?'Mietspiegel-Eintrag bearbeiten':'Neuer Mietspiegel-Eintrag', `
+    <div class="grid2">
+      <label class="fld"><span>Lage</span><input id="msLage" value="${esc(m.lage||'')}" placeholder="z. B. gut"></label>
+      <label class="fld"><span>Wohnungstyp</span><input id="msTyp" value="${esc(m.wohnungstyp||'')}" placeholder="z. B. Standard"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Baujahr von</span><input id="msBjV" value="${esc(m.baujahrVon||'')}"></label>
+      <label class="fld"><span>Baujahr bis</span><input id="msBjB" value="${esc(m.baujahrBis||'')}"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>€/m² *</span><input id="msEur" type="number" step="0.01" value="${m.euroProQm!=null?m.euroProQm:''}"></label>
+      <label class="fld"><span>Gültig ab</span><input id="msGab" type="date" value="${esc(m.gueltigAb||'')}"></label>
+    </div>
+    <label class="fld"><span>Notizen</span><textarea id="msNotes">${esc(m.notes||'')}</textarea></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveMS('${id||''}')">Speichern</button>`);
+}
+function saveMS(id){
+  const e=numval('msEur'); if(!e){ toast('€/m² fehlt','err'); return; }
+  let m=id?byId(state.mietspiegel,id):null;
+  if(!m){ m={id:uid('ms'),createdAt:Date.now()}; state.mietspiegel.push(m); }
+  Object.assign(m,{ lage:val('msLage'), wohnungstyp:val('msTyp'), baujahrVon:val('msBjV'), baujahrBis:val('msBjB'),
+    euroProQm:e, gueltigAb:val('msGab'), notes:val('msNotes') });
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+function delMS(id){
+  confirmDel('Eintrag wirklich löschen?', ()=>{ state.mietspiegel=state.mietspiegel.filter(m=>m.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+
+/* ============================================================
+   MITARBEITER (Benutzer)
+   ============================================================ */
+function renderMitarbeiter(){
+  const rows = state.employees.map(e=>`
+    <tr>
+      <td><b>${esc(e.name)}</b></td>
+      <td>${esc(e.login)}</td>
+      <td><span class="pill blue">${esc(ROLES[e.role]?ROLES[e.role].label:e.role)}</span></td>
+      <td>${esc(e.email||'')}</td>
+      <td class="num">
+        <button class="ghost small" onclick="openEmp('${e.id}')">✎</button>
+        ${e.id!==currentUserId?`<button class="ghost small" onclick="delEmp('${e.id}')">🗑</button>`:''}
+      </td>
+    </tr>`).join('');
+  return `
+    <div class="page-head"><h2>Mitarbeiter / Benutzer</h2><button onclick="openEmp()">＋ Benutzer</button></div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Name</th><th>Login</th><th>Rolle</th><th>E-Mail</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+function openEmp(id){
+  const e=id?byId(state.employees,id):{};
+  const roleOpts = Object.keys(ROLES).map(r=>`<option value="${r}" ${e.role===r?'selected':''}>${esc(ROLES[r].label)}</option>`).join('');
+  openModal(id?'Benutzer bearbeiten':'Neuer Benutzer', `
+    <label class="fld"><span>Name *</span><input id="empName" value="${esc(e.name||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>Login *</span><input id="empLogin" value="${esc(e.login||'')}"></label>
+      <label class="fld"><span>Rolle *</span><select id="empRole">${roleOpts}</select></label>
+    </div>
+    <label class="fld"><span>E-Mail</span><input id="empMail" value="${esc(e.email||'')}"></label>
+    <label class="fld"><span>${id?'Neues Passwort (leer = unverändert)':'Passwort *'}</span><input id="empPass" type="text" placeholder="${id?'••••••':'Passwort'}"></label>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveEmp('${id||''}')">Speichern</button>`);
+}
+async function saveEmp(id){
+  const name=val('empName'), login=val('empLogin').toLowerCase(), r=val('empRole'), pass=val('empPass');
+  if(!name||!login){ toast('Name und Login nötig','err'); return; }
+  const dup = state.employees.find(x=>x.login.toLowerCase()===login && x.id!==id);
+  if(dup){ toast('Login bereits vergeben','err'); return; }
+  let e=id?byId(state.employees,id):null;
+  if(!e){
+    if(!pass){ toast('Passwort nötig','err'); return; }
+    e={id:uid('e'),createdAt:Date.now()}; state.employees.push(e);
+  }
+  Object.assign(e,{ name, login, role:r, email:val('empMail') });
+  if(pass) e.passwordHash = await sha256(pass);
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+function delEmp(id){
+  if(id===currentUserId){ toast('Eigenes Konto nicht löschbar','err'); return; }
+  confirmDel('Benutzer wirklich löschen?', ()=>{ state.employees=state.employees.filter(e=>e.id!==id); save(); render(); toast('Gelöscht','ok'); });
+}
+
+/* ============================================================
+   PROJEKTE  (Liste + Anlage; Detail/Gewerke folgen in Phase 3)
+   ============================================================ */
+let openProjectId = null;
+
+function projectSum(p){
+  return (p.gewerke||[]).reduce((s,g)=> s + (g.positionen||[]).reduce((a,x)=> a + num(x.qty)*num(x.price),0), 0);
+}
+// Abgeschlossene Anträge (genehmigt/abgelehnt) wandern ins Archiv
+function isArchived(p){ return p.status==='genehmigt' || p.status==='abgelehnt'; }
+// TOB sieht nur eigene Projekte/Anträge; andere Rollen sehen alle
+function visibleProjects(){
+  if(role()==='tob') return state.projects.filter(p=>p.erstelltVon===currentUserId);
+  return state.projects;
+}
+function nextProjectNumber(){
+  state.counters.project = (state.counters.project||0)+1;
+  return `P-${new Date().getFullYear()}-${String(state.counters.project).padStart(3,'0')}`;
+}
+
+function renderProjects(){
+  const unread = myUnread().slice().sort((a,b)=>b.at-a.at);
+  const unreadByProj={}; unread.forEach(n=> unreadByProj[n.projectId]=(unreadByProj[n.projectId]||0)+(n.count||1));
+  const banner = unread.length ? `<div class="card" style="border-left:4px solid var(--warn)">
+      <div class="toolbar"><b style="flex:1">🔔 ${unread.length} neue Benachrichtigung(en)</b><button class="secondary small" onclick="markAllNotifRead()">Alle als gelesen</button></div>
+      ${unread.slice(0,10).map(n=>`<div class="clickable" style="padding:5px 0;border-bottom:1px solid var(--line)" onclick="openProject('${n.projectId}')">${esc(n.text)} <span class="muted small">· ${fdate(fmtISO(n.at))}</span></div>`).join('')}
+    </div>` : '';
+  const list = visibleProjects().filter(p=>!isArchived(p)).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const rows = list.length ? list.map(p=>{
+    const hv=byId(state.hausverwaltungen,p.hausverwaltungId), we=byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId);
+    const st=STATUS[p.status]||STATUS.entwurf; const bell=unreadByProj[p.id]?'🔔 ':'';
+    return `<tr class="clickable" onclick="openProject('${p.id}')">
+      <td style="white-space:nowrap">${bell}<b>${esc(p.nummer)}</b></td>
+      <td>${esc(p.name||'')}<div class="muted small">${esc([p.strasse,p.me?('ME '+p.me):''].filter(Boolean).join(' · '))}</div></td>
+      <td>${esc(hv?hv.name:'–')}</td>
+      <td>${esc(we?we.name:'–')}</td>
+      <td><span class="pill ${st.pill}">${st.label}</span></td>
+      <td class="num">${eur(projectSum(p))}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6"><div class="empty">${role()==='tob'?'Du hast noch keine Projekte angelegt.':'Noch keine laufenden Projekte.'}</div></td></tr>`;
+  return `
+    <div class="page-head"><h2>Projekte${role()==='tob'?' <span class="muted small">(nur eigene)</span>':''}</h2>${can('createProject')?`<button onclick="openCreateProject()">＋ Neues Projekt</button>`:''}</div>
+    ${banner}
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Nr.</th><th>Projekt</th><th>Hausverwaltung</th><th>WE</th><th>Status</th><th class="num">Kalkuliert</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
+function renderArchiv(){
+  const list = visibleProjects().filter(isArchived).slice().sort((a,b)=>(b.genehmigtAt||b.createdAt||0)-(a.genehmigtAt||a.createdAt||0));
+  const rows = list.length ? list.map(p=>{
+    const hv=byId(state.hausverwaltungen,p.hausverwaltungId), we=byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId);
+    const st=STATUS[p.status]||STATUS.entwurf;
+    const datum = p.genehmigtAt?fdate(fmtISO(p.genehmigtAt)):'';
+    return `<tr>
+      <td class="clickable" style="white-space:nowrap" onclick="openProject('${p.id}')"><b>${esc(p.nummer)}</b></td>
+      <td class="clickable" onclick="openProject('${p.id}')">${esc(p.name||'')}<div class="muted small">${esc([hv?hv.name:'',we?we.name:''].filter(Boolean).join(' · '))}</div></td>
+      <td><span class="pill ${st.pill}">${st.label}</span></td>
+      <td style="white-space:nowrap">${esc(datum)}</td>
+      <td class="num">${eur(projectSum(p))}</td>
+      <td class="num"><button class="ghost small" onclick="event.stopPropagation();exportAntragPDF('${p.id}')" title="Als PDF (DIN A4) exportieren">⬇ PDF</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6"><div class="empty">Noch keine abgeschlossenen Anträge im Archiv.</div></td></tr>`;
+  return `
+    <div class="page-head"><h2>Archiv <span class="muted small">(abgeschlossene Anträge)</span></h2></div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Nr.</th><th>Projekt / HV · WE</th><th>Status</th><th>Abgeschlossen</th><th class="num">Summe</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <p class="muted small" style="margin-top:8px">Genehmigte und abgelehnte Anträge landen automatisch hier. Export als PDF im DIN-A4-Format.</p>
+    </div>`;
+}
+
+function openCreateProject(){
+  if(!can('createProject')){ toast('Keine Berechtigung','err'); return; }
+  if(!state.wirtschaftseinheiten.length){ toast('Bitte zuerst eine Wirtschaftseinheit anlegen','err'); switchTab('hv'); return; }
+  const hvOpts = state.hausverwaltungen.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
+  openModal('Neues Projekt', `
+    <label class="fld"><span>Hausverwaltung *</span><select id="prHV" onchange="fillProjWE()"><option value="">– wählen –</option>${hvOpts}</select></label>
+    <label class="fld"><span>Wirtschaftseinheit *</span><select id="prWE" onchange="fillProjFromWE()"><option value="">– zuerst HV wählen –</option></select></label>
+    <label class="fld"><span>Projektname</span><input id="prName" placeholder="z. B. Modernisierung Whg. 12"></label>
+    <div class="grid2">
+      <label class="fld"><span>Mieteinheit (ME)</span><input id="prME" placeholder="z. B. 12"></label>
+      <label class="fld"><span>Größe (m²)</span><input id="prQm" type="number" step="0.01"></label>
+    </div>
+    <label class="fld"><span>Adresse</span><input id="prStr" placeholder="Straße"></label>
+    <div class="grid2">
+      <label class="fld"><span>PLZ</span><input id="prPlz"></label>
+      <label class="fld"><span>Ort</span><input id="prOrt"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Mieter</span><input id="prMieter"></label>
+      <label class="fld"><span>Mieter-Kontakt</span><input id="prMietKontakt"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Alte Miete (€/Monat)</span><input id="prAlt" type="number" step="0.01"></label>
+      <label class="fld"><span>Auszugsdatum</span><input id="prAuszug" type="date"></label>
+    </div>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveCreateProject()">Projekt anlegen</button>`);
+}
+function fillProjWE(){
+  const hvId=val('prHV');
+  const opts = state.wirtschaftseinheiten.filter(w=>w.hausverwaltungId===hvId)
+    .map(w=>`<option value="${w.id}">${esc((w.ordnungszahl?w.ordnungszahl+' · ':'')+w.name)}</option>`).join('');
+  el('prWE').innerHTML = `<option value="">– wählen –</option>${opts}`;
+}
+function fillProjFromWE(){
+  const w=byId(state.wirtschaftseinheiten,val('prWE')); if(!w) return;
+  if(!val('prStr')) el('prStr').value=w.strasse||'';
+  if(!val('prPlz')) el('prPlz').value=w.plz||'';
+  if(!val('prOrt')) el('prOrt').value=w.ort||'';
+}
+function saveCreateProject(){
+  const hvId=val('prHV'), weId=val('prWE');
+  if(!hvId||!weId){ toast('HV und WE wählen','err'); return; }
+  const p = {
+    id:uid('p'), nummer:nextProjectNumber(), name:val('prName')||'Projekt',
+    hausverwaltungId:hvId, wirtschaftseinheitId:weId,
+    me:val('prME'), groesse:numval('prQm'), strasse:val('prStr'), plz:val('prPlz'), ort:val('prOrt'),
+    mieter:val('prMieter'), mieterKontakt:val('prMietKontakt'),
+    alteMiete:numval('prAlt'), auszugsdatum:val('prAuszug'),
+    status:'entwurf', gewerke:[], mietpreis:{ mode:state.settings.rentMode }, genehmigung:{ history:[], comments:[] },
+    dokumente:[], erstelltVon:currentUserId, createdAt:Date.now()
+  };
+  state.projects.push(p); save(); closeModal(); openProject(p.id); toast('Projekt angelegt','ok');
+}
+
+function openProject(id){
+  const p=byId(state.projects,id);
+  if(p && role()==='tob' && p.erstelltVon!==currentUserId){ toast('Kein Zugriff auf fremde Projekte','err'); return; }
+  if(p) markProjectNotifsRead(id);
+  openProjectId=id; projTab='uebersicht'; currentTab=isArchived(p)?'archiv':'projects'; renderSidebar(); render(); window.scrollTo(0,0);
+}
+
+let projTab = 'uebersicht';
+function ptabBtn(id,lbl){ return `<button class="${projTab===id?'':'secondary'} small" onclick="projTab='${id}';render()">${esc(lbl)}</button>`; }
+function renderProjectDetail(){
+  const p = byId(state.projects, openProjectId);
+  if(!p){ openProjectId=null; return renderProjects(); }
+  const hv=byId(state.hausverwaltungen,p.hausverwaltungId), we=byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId);
+  const st=STATUS[p.status]||STATUS.entwurf;
+  const canEditGew = editorMode(p)==='tob';
+
+  // dynamische Tab-Leiste: Übersicht · je Gewerk ein Tab · (+Gewerk) · Mietpreis · Dokumente · Antrag
+  let btns = [ ptabBtn('uebersicht','Übersicht') ];
+  (p.gewerke||[]).forEach(g => btns.push(ptabBtn(g.id, g.gewerk || 'Gewerk')));
+  if(canEditGew) btns.push(`<button class="ghost small" onclick="addGewerk()" style="border:1px dashed var(--line)">＋ Gewerk</button>`);
+  btns.push(`<span style="width:8px"></span>`);
+  btns.push(ptabBtn('mietpreis','Mietpreisberechnung'));
+  btns.push(ptabBtn('dokumente','Dokumente'));
+  btns.push(ptabBtn('antrag','Genehmigungsantrag'));
+
+  let body='';
+  const gewerk = byId(p.gewerke, projTab);
+  if(projTab==='uebersicht')      body = renderProjUebersicht(p,hv,we);
+  else if(gewerk)                 body = renderGewerk(p, gewerk);
+  else if(projTab==='dokumente')  body = renderDokumente(p);
+  else if(projTab==='mietpreis')  body = renderMietpreis(p);
+  else if(projTab==='antrag')     body = renderAntrag(p);
+  else { projTab='uebersicht'; body = renderProjUebersicht(p,hv,we); }
+
+  return `
+    <div class="page-head">
+      <h2><button class="ghost" onclick="openProjectId=null;render()">← ${currentTab==='archiv'?'Archiv':(currentTab==='antraege'?'Anträge':'Projekte')}</button> ${esc(p.nummer)} — ${esc(p.name)} <span class="pill ${st.pill}">${st.label}</span></h2>
+    </div>
+    <div class="toolbar">${btns.join(' ')}</div>
+    ${body}`;
+}
+function renderProjUebersicht(p,hv,we){
+  const canEdit = can('editProject') && p.status==='entwurf';   // Stammdaten nur TOB im Entwurf
+  const canEditDates = !!editorMode(p);                          // Termine: TOB (Entwurf) oder Prüfer
+  const sum = projectSum(p);
+  return `
+    <div class="kpi-row">
+      <div class="kpi"><div class="v">${eur(sum)}</div><div class="l">Kalkulierte Kosten</div></div>
+      <div class="kpi"><div class="v">${(p.gewerke||[]).length}</div><div class="l">Gewerke</div></div>
+      <div class="kpi"><div class="v">${p.groesse?qm(p.groesse):'–'}</div><div class="l">Wohnfläche</div></div>
+      <div class="kpi"><div class="v">${eur(p.alteMiete)}</div><div class="l">Alte Miete / Monat</div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar"><h2 style="margin:0;flex:1">Stammdaten</h2>${canEdit?`<button class="small" onclick="openEditProjMaster()">✎ Bearbeiten</button>`:''}</div>
+      <div class="grid2">
+        <table class="tbl">
+          <tr><td>Hausverwaltung</td><td><b>${esc(hv?hv.name:'–')}</b></td></tr>
+          <tr><td>Wirtschaftseinheit</td><td><b>${esc(we?we.name:'–')}</b></td></tr>
+          <tr><td>Mieteinheit (ME)</td><td>${esc(p.me||'–')}</td></tr>
+          <tr><td>Adresse</td><td>${esc([p.strasse,[p.plz,p.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')||'–')}</td></tr>
+          <tr><td>Wohnfläche</td><td>${p.groesse?qm(p.groesse):'–'}</td></tr>
+        </table>
+        <table class="tbl">
+          <tr><td>Mieter</td><td>${esc(p.mieter||'–')}</td></tr>
+          <tr><td>Mieter-Kontakt</td><td>${esc(p.mieterKontakt||'–')}</td></tr>
+          <tr><td>Alte Miete</td><td>${eur(p.alteMiete)} / Monat</td></tr>
+          <tr><td>Auszugsdatum</td><td>${fdate(p.auszugsdatum)}</td></tr>
+          <tr><td>Angelegt von</td><td>${esc((byId(state.employees,p.erstelltVon)||{}).name||'–')}</td></tr>
+        </table>
+      </div>
+    </div>
+    ${renderBauzeitenplan(p, canEditDates)}`;
+}
+function openEditProjMaster(){
+  const p=byId(state.projects,openProjectId);
+  openModal('Stammdaten bearbeiten', `
+    <label class="fld"><span>Projektname</span><input id="epName" value="${esc(p.name||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>Mieteinheit (ME)</span><input id="epME" value="${esc(p.me||'')}"></label>
+      <label class="fld"><span>Größe (m²)</span><input id="epQm" type="number" step="0.01" value="${p.groesse||''}"></label>
+    </div>
+    <label class="fld"><span>Adresse</span><input id="epStr" value="${esc(p.strasse||'')}"></label>
+    <div class="grid2">
+      <label class="fld"><span>PLZ</span><input id="epPlz" value="${esc(p.plz||'')}"></label>
+      <label class="fld"><span>Ort</span><input id="epOrt" value="${esc(p.ort||'')}"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Mieter</span><input id="epMieter" value="${esc(p.mieter||'')}"></label>
+      <label class="fld"><span>Mieter-Kontakt</span><input id="epMietKontakt" value="${esc(p.mieterKontakt||'')}"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>Alte Miete (€/Monat)</span><input id="epAlt" type="number" step="0.01" value="${p.alteMiete||''}"></label>
+      <label class="fld"><span>Auszugsdatum</span><input id="epAuszug" type="date" value="${esc(p.auszugsdatum||'')}"></label>
+    </div>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveProjMaster()">Speichern</button>`);
+}
+function saveProjMaster(){
+  const p=byId(state.projects,openProjectId);
+  Object.assign(p,{ name:val('epName'), me:val('epME'), groesse:numval('epQm'), strasse:val('epStr'),
+    plz:val('epPlz'), ort:val('epOrt'), mieter:val('epMieter'), mieterKontakt:val('epMietKontakt'),
+    alteMiete:numval('epAlt'), auszugsdatum:val('epAuszug') });
+  save(); closeModal(); render(); toast('Gespeichert','ok');
+}
+
+/* ---------- Gewerke (im Projekt) ---------- */
+function findGewerk(gid){ const p=byId(state.projects,openProjectId); return p ? byId(p.gewerke,gid) : null; }
+function gewerkSum(g){ return (g.positionen||[]).reduce((s,x)=> s + num(x.qty)*num(x.price), 0); }
+function qtyfmt(n){ return num(n) ? new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(num(n)) : '–'; }
+function fmtISO(ms){ return new Date(ms).toISOString().slice(0,10); }
+function ganttDays(a,b){ if(!a||!b) return 0; const d=(new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000; return d>=0 ? Math.round(d)+1 : 0; }
+
+function addGewerk(){
+  const p=byId(state.projects,openProjectId);
+  if(!(can('editProject')&&p.status==='entwurf')){ toast('Nicht möglich','err'); return; }
+  const gwOpts=GEWERKE.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  const anOpts=['<option value="">– später wählen –</option>'].concat(state.auftragnehmer.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`)).join('');
+  const lvOpts=['<option value="">– später wählen –</option>'].concat(state.lvLists.map(l=>`<option value="${l.id}">${esc(l.name)} (${esc(l.gewerk||'')})</option>`)).join('');
+  openModal('Gewerk hinzufügen', `
+    <label class="fld"><span>Gewerk *</span><select id="gwName">${gwOpts}</select></label>
+    <label class="fld"><span>Auftragnehmer</span><select id="gwAN">${anOpts}</select></label>
+    <label class="fld"><span>Leistungsverzeichnis</span><select id="gwLV">${lvOpts}</select></label>
+    <p class="muted small">Mengen und Positionen werden anschließend im Gewerk-Tab erfasst.</p>
+  `, `<button class="secondary" onclick="closeModal()">Abbrechen</button><button onclick="saveAddGewerk()">Hinzufügen</button>`);
+  // LV-Vorauswahl passend zum Gewerk
+  el('gwName').onchange=()=>{ const m=state.lvLists.find(l=>l.gewerk===val('gwName')); if(m) el('gwLV').value=m.id; };
+  el('gwName').onchange();
+}
+function saveAddGewerk(){
+  const p=byId(state.projects,openProjectId);
+  const g={ id:uid('g'), gewerk:val('gwName'), auftragnehmerId:val('gwAN'), lvListId:val('gwLV'),
+    positionen:[], startDate:'', endDate:'', beschreibung:'' };
+  p.gewerke.push(g); save(); closeModal(); projTab=g.id; render(); toast('Gewerk hinzugefügt','ok');
+}
+function removeGewerk(gid){
+  confirmDel('Gewerk wirklich löschen?', ()=>{
+    const p=byId(state.projects,openProjectId);
+    p.gewerke=p.gewerke.filter(g=>g.id!==gid);
+    if(projTab===gid) projTab='uebersicht';
+    save(); render(); toast('Gelöscht','ok');
+  });
+}
+function updGewerk(gid, field, value){
+  const p=byId(state.projects,openProjectId); const g=findGewerk(gid); if(!g) return;
+  if(editorMode(p)==='pruefer' && String(g[field]||'')!==String(value||'')){
+    g.pruefFields=g.pruefFields||{}; g.pruefOld=g.pruefOld||{};
+    if(!(field in g.pruefOld)) g.pruefOld[field]=g[field]||'';
+    g.pruefFields[field]=true;
+    logPruef(p,{gewerkId:gid, field, from:fieldDisplay(field,g[field]), to:fieldDisplay(field,value)});
+  }
+  g[field]=value; save(); render();
+}
+function fieldDisplay(field,v){ if(field==='auftragnehmerId'){ const a=byId(state.auftragnehmer,v); return a?a.name:'–'; } return v||'–'; }
+function updGewerkLV(gid, value){
+  const g=findGewerk(gid); if(!g) return;
+  if(g.lvListId===value) return;
+  if((g.positionen||[]).length){ g.positionen=[]; toast('Mengen zurückgesetzt (LV gewechselt)'); }
+  g.lvListId=value; save(); render();
+}
+// --- LV-Positions-Picker (Suche/Dropdown/Stern), Status nicht persistiert ---
+let gewerkPickLv={}, gewerkPickFav={};
+function setGewerkPick(gid, field, val){ if(field==='lv') gewerkPickLv[gid]=val; else gewerkPickFav[gid]=val; render(); }
+function filterPickRows(gid, q){ const c=el('lvpick_'+gid); if(!c) return; const s=String(q||'').toLowerCase();
+  c.querySelectorAll('.pickrow').forEach(r=>{ r.style.display=(r.dataset.s||'').includes(s)?'':'none'; }); }
+function lvPosLookup(lvListId, posId){ const lv=byId(state.lvLists,lvListId); return lv?byId(lv.positionen,posId):null; }
+function toggleLvStar(lvListId, posId){ const pos=lvPosLookup(lvListId,posId); if(!pos) return; pos.star=!pos.star; save(); render(); }
+function addGewerkPos(gid, lvListId, posId){
+  const p=byId(state.projects,openProjectId); const g=findGewerk(gid); if(!g) return;
+  const pos=lvPosLookup(lvListId,posId); if(!pos) return;
+  if(!Array.isArray(g.positionen)) g.positionen=[];
+  if(g.positionen.some(x=>x.lvPosId===posId)){ toast('Position bereits hinzugefügt'); return; }
+  const e={id:uid('gp'),lvPosId:posId,lvListId,nr:pos.nr,name:pos.name,unit:pos.unit,price:num(pos.price),qty:0};
+  if(editorMode(p)==='pruefer'){ e.pruefChanged=true; e.pruefFrom=0; logPruef(p,{gewerkId:gid,posNr:pos.nr,from:'—',to:'hinzugefügt'}); }
+  g.positionen.push(e); save(); render();
+}
+function removeGewerkPos(gid, lvPosId){
+  const p=byId(state.projects,openProjectId); const g=findGewerk(gid); if(!g) return;
+  const e=(g.positionen||[]).find(x=>x.lvPosId===lvPosId);
+  if(e && editorMode(p)==='pruefer') logPruef(p,{gewerkId:gid,posNr:e.nr,from:qtyfmt(e.qty),to:'entfernt'});
+  g.positionen=(g.positionen||[]).filter(x=>x.lvPosId!==lvPosId); save(); render();
+}
+function updGewerkQty(gid, lvPosId, value){
+  const p=byId(state.projects,openProjectId); const g=findGewerk(gid); if(!g) return;
+  const e=(g.positionen||[]).find(x=>x.lvPosId===lvPosId); if(!e) return;
+  const oldQty=num(e.qty), qty=num(value); e.qty=qty;
+  if(editorMode(p)==='pruefer' && oldQty!==qty){ e.pruefChanged=true; if(e.pruefFrom===undefined) e.pruefFrom=oldQty; logPruef(p,{gewerkId:gid,posNr:e.nr,from:oldQty,to:qty}); }
+  save(); render();
+}
+
+function renderGewerk(p, g){
+  const mode = editorMode(p);          // 'tob' | 'pruefer' | null
+  const canEdit = !!mode;
+  const dis = canEdit ? '' : 'disabled';
+  const yf = f => (g.pruefFields && g.pruefFields[f]) ? 'background:var(--yellow)' : '';
+  const anOpts=['<option value="">– Auftragnehmer wählen –</option>'].concat(
+    state.auftragnehmer.map(a=>`<option value="${a.id}" ${g.auftragnehmerId===a.id?'selected':''}>${esc(a.name)}${(a.gewerke||[]).includes(g.gewerk)?' ✓':''}</option>`)).join('');
+
+  // Gewählte Positionen
+  const chosen=(g.positionen||[]);
+  const chosenRows = chosen.length ? chosen.map(e=>{
+    const sum=num(e.qty)*num(e.price); const yel=e.pruefChanged;
+    return `<tr>
+      <td>${esc(e.nr||'')}</td><td>${esc(e.name||'')}</td><td>${esc(e.unit||'')}</td>
+      <td class="num">${eur(e.price)}</td>
+      <td class="num" style="width:120px${yel?';background:var(--yellow)':''}">${canEdit?`<input type="number" step="0.01" min="0" value="${num(e.qty)||''}" placeholder="0" onchange="updGewerkQty('${g.id}','${e.lvPosId}',this.value)">`:qtyfmt(e.qty)}${yel?`<div class="muted small">vorher ${qtyfmt(e.pruefFrom)}</div>`:''}</td>
+      <td class="num">${sum?eur(sum):'–'}</td>
+      <td class="num">${canEdit?`<button class="ghost small" onclick="removeGewerkPos('${g.id}','${e.lvPosId}')" title="Position entfernen">🗑</button>`:''}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7"><div class="empty">Noch keine Positionen gewählt — unten suchen & hinzufügen.</div></td></tr>`;
+
+  // Picker (Dropdown LV-Liste + Suche + Favoriten)
+  let picker='';
+  if(canEdit){
+    const tradeLists=state.lvLists.filter(l=>l.gewerk===g.gewerk);
+    const filterLv=gewerkPickLv[g.id]||'';
+    const sourceLists = filterLv ? state.lvLists.filter(l=>l.id===filterLv) : (tradeLists.length?tradeLists:state.lvLists);
+    const added=new Set(chosen.map(x=>x.lvPosId));
+    let cands=[]; sourceLists.forEach(l=>(l.positionen||[]).forEach(pos=>{ if(!added.has(pos.id)) cands.push({l,pos}); }));
+    if(gewerkPickFav[g.id]) cands=cands.filter(c=>c.pos.star);
+    cands.sort((a,b)=> (b.pos.star?1:0)-(a.pos.star?1:0) || String(a.pos.nr||'').localeCompare(String(b.pos.nr||'')) );
+    const lvFilterOpts=['<option value="">Alle LV des Gewerks'+(tradeLists.length?'':' (kein LV — alle anzeigen)')+'</option>']
+      .concat(state.lvLists.map(l=>`<option value="${l.id}" ${filterLv===l.id?'selected':''}>${esc(l.name)} (${esc(l.gewerk||'')})</option>`)).join('');
+    const candHtml = cands.length ? cands.map(c=>`<div class="pickrow" data-s="${esc((String(c.pos.nr||'')+' '+String(c.pos.name||'')).toLowerCase())}" style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #f0f2f4">
+        <button class="ghost small" title="Favorit (Stern)" onclick="toggleLvStar('${c.l.id}','${c.pos.id}')">${c.pos.star?'⭐':'☆'}</button>
+        <span class="small" style="width:74px;flex:none">${esc(c.pos.nr||'')}</span>
+        <span style="flex:1;min-width:0">${esc(c.pos.name||'')}</span>
+        <span class="small muted" style="white-space:nowrap">${esc(c.pos.unit||'')} · ${eur(c.pos.price)}</span>
+        <button class="small" onclick="addGewerkPos('${g.id}','${c.l.id}','${c.pos.id}')">＋ hinzufügen</button>
+      </div>`).join('') : `<div class="empty">Keine passenden Positionen (ggf. Filter/Suche anpassen oder LV anlegen).</div>`;
+    picker=`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div class="muted small" style="font-weight:700;margin-bottom:6px">Position suchen & hinzufügen</div>
+      <div class="toolbar">
+        <select onchange="setGewerkPick('${g.id}','lv',this.value)" style="max-width:300px">${lvFilterOpts}</select>
+        <input placeholder="Suche Pos-Nr oder Bezeichnung…" oninput="filterPickRows('${g.id}',this.value)" style="flex:1;min-width:160px">
+        <label class="small" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" style="width:auto" ${gewerkPickFav[g.id]?'checked':''} onchange="setGewerkPick('${g.id}','fav',this.checked)"> nur ⭐ Favoriten</label>
+      </div>
+      <div id="lvpick_${g.id}" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px">${candHtml}</div>
+    </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div class="toolbar"><h2 style="margin:0;flex:1">${esc(g.gewerk||'Gewerk')}</h2>
+        <span class="pill gray">Summe ${eur(gewerkSum(g))}</span>
+        ${mode==='tob'?`<button class="danger small" onclick="removeGewerk('${g.id}')">Gewerk löschen</button>`:''}</div>
+      ${mode==='pruefer'?`<p class="muted small" style="color:var(--warn)">Prüfer-Modus: Ihre Änderungen werden gelb markiert und im Antrag protokolliert.</p>`:''}
+      <label class="fld"><span>Auftragnehmer</span><select ${dis} style="${yf('auftragnehmerId')}" onchange="updGewerk('${g.id}','auftragnehmerId',this.value)">${anOpts}</select></label>
+      <div class="grid2">
+        <label class="fld"><span>Start</span><input type="date" ${dis} style="${yf('startDate')}" value="${esc(g.startDate||'')}" onchange="updGewerk('${g.id}','startDate',this.value)"></label>
+        <label class="fld"><span>Ende</span><input type="date" ${dis} style="${yf('endDate')}" value="${esc(g.endDate||'')}" onchange="updGewerk('${g.id}','endDate',this.value)"></label>
+      </div>
+      <label class="fld"><span>Kurze Leistungsbeschreibung (erscheint im Genehmigungsantrag)</span><textarea ${dis} style="${yf('beschreibung')}" onchange="updGewerk('${g.id}','beschreibung',this.value)">${esc(g.beschreibung||'')}</textarea></label>
+    </div>
+    <div class="card"><h2>LV-Positionen & Mengen</h2>
+      <table class="tbl">
+        <thead><tr><th>Pos</th><th>Bezeichnung</th><th>Einheit</th><th class="num">EP</th><th class="num">Menge</th><th class="num">Summe</th><th></th></tr></thead>
+        <tbody>${chosenRows}</tbody>
+        <tfoot><tr><td colspan="5" class="num"><b>Gewerk-Summe</b></td><td class="num"><b>${eur(gewerkSum(g))}</b></td><td></td></tr></tfoot>
+      </table>
+      <p class="muted small" style="margin-top:8px">Nur Mengen erfassen — Kalkulation rein über LV-Positionen (keine Lohn-/Material-Aufteilung).</p>
+      ${picker}
+    </div>`;
+}
+
+/* ---------- Bauzeitenplan (Gantt) ---------- */
+function renderBauzeitenplan(p, canEdit){
+  const gewerke=p.gewerke||[];
+  let table;
+  if(gewerke.length){
+    table=`<table class="tbl"><thead><tr><th>Gewerk</th><th>Auftragnehmer</th><th>Start</th><th>Ende</th><th class="num">Dauer</th></tr></thead><tbody>`+
+      gewerke.map(g=>{ const an=byId(state.auftragnehmer,g.auftragnehmerId); const dur=ganttDays(g.startDate,g.endDate);
+        return `<tr>
+          <td><b>${esc(g.gewerk||'')}</b></td>
+          <td>${esc(an?an.name:'–')}</td>
+          <td style="width:160px">${canEdit?`<input type="date" value="${esc(g.startDate||'')}" onchange="updGewerk('${g.id}','startDate',this.value)">`:fdate(g.startDate)}</td>
+          <td style="width:160px">${canEdit?`<input type="date" value="${esc(g.endDate||'')}" onchange="updGewerk('${g.id}','endDate',this.value)">`:fdate(g.endDate)}</td>
+          <td class="num">${dur?dur+' Tg':'–'}</td></tr>`;
+      }).join('')+`</tbody></table>`;
+  } else {
+    table=`<div class="empty">Noch keine Gewerke — oben über „＋ Gewerk" anlegen.</div>`;
+  }
+  return `<div class="card"><h2>Termine & Bauzeitenplan</h2>${table}${renderGantt(gewerke)}</div>`;
+}
+function renderGantt(gewerke){
+  const items=(gewerke||[]).filter(g=>g.startDate&&g.endDate);
+  if(!items.length) return '';
+  const toMs=s=>new Date(s+'T00:00:00').getTime();
+  const min=Math.min(...items.map(g=>toMs(g.startDate)));
+  const max=Math.max(...items.map(g=>toMs(g.endDate)));
+  const span=Math.max(max-min,86400000);
+  const bars=items.map((g,i)=>{
+    const s=toMs(g.startDate), e=toMs(g.endDate);
+    const left=(s-min)/span*100, width=Math.max((e-s)/span*100,1.5);
+    const col=GANTT_COLORS[i%GANTT_COLORS.length];
+    return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+      <div style="width:140px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.gewerk||'')}</div>
+      <div style="position:relative;flex:1;height:24px;background:#eef1f5;border-radius:4px">
+        <div title="${fdate(g.startDate)} – ${fdate(g.endDate)}" style="position:absolute;left:${left}%;width:${width}%;height:24px;background:${col};border-radius:4px;color:#fff;font-size:10px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden">${fdate(g.startDate)} – ${fdate(g.endDate)}</div>
+      </div></div>`;
+  }).join('');
+  const axis=`<div style="display:flex;gap:8px;margin-bottom:2px"><div style="width:140px"></div>
+    <div style="flex:1;display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>${fdate(fmtISO(min))}</span><span>${fdate(fmtISO(max))}</span></div></div>`;
+  return `<div style="margin-top:16px">${axis}${bars}</div>`;
+}
+
+/* ---------- Dokumente / Fotos (im Projekt) ---------- */
+function renderDokumente(p){
+  const canEdit = can('editProject');
+  const docs=p.dokumente||[];
+  const list=docs.length ? docs.map(d=>`
+    <tr>
+      <td style="width:46px">${d.type&&d.type.startsWith('image/')?`<img src="${d.dataUrl}" style="height:34px;border-radius:4px">`:'<span style="font-size:22px">📄</span>'}</td>
+      <td><b>${esc(d.name)}</b><div class="muted small">${esc(d.type||'Datei')} · ${fmtSize(d.size)}</div></td>
+      <td>${esc((byId(state.employees,d.addedBy)||{}).name||'')}<div class="muted small">${d.addedAt?fdate(fmtISO(d.addedAt)):''}</div></td>
+      <td class="num"><button class="ghost small" onclick="openDoc('${d.id}')">öffnen</button>${canEdit?`<button class="ghost small" onclick="delDoc('${d.id}')">🗑</button>`:''}</td>
+    </tr>`).join('') : `<tr><td colspan="4"><div class="empty">Noch keine Dokumente.</div></td></tr>`;
+  return `<div class="card">
+    <div class="toolbar"><h2 style="margin:0;flex:1">Dokumente & Fotos</h2>
+      ${canEdit?`<button class="small" onclick="el('docFile').click()">⬆ Hochladen</button><input type="file" id="docFile" multiple style="display:none" onchange="addDocs(this.files)">`:''}</div>
+    <table class="tbl"><thead><tr><th></th><th>Datei</th><th>Hinzugefügt</th><th></th></tr></thead><tbody>${list}</tbody></table>
+    <p class="muted small" style="margin-top:8px">Dateien werden lokal im Browser gespeichert (max. 5 MB je Datei). Für Sicherung Backup exportieren.</p>
+  </div>`;
+}
+function addDocs(files){
+  const p=byId(state.projects,openProjectId);
+  if(!p.dokumente) p.dokumente=[];
+  [...files].forEach(f=>{
+    if(f.size>5*1024*1024){ toast(`${f.name}: zu groß (max. 5 MB)`,'err'); return; }
+    const rd=new FileReader();
+    rd.onload=()=>{ p.dokumente.push({id:uid('doc'),name:f.name,type:f.type,size:f.size,dataUrl:rd.result,addedBy:currentUserId,addedAt:Date.now()}); save(); render(); toast('Hochgeladen','ok'); };
+    rd.readAsDataURL(f);
+  });
+}
+function openDoc(id){ const p=byId(state.projects,openProjectId); const d=byId(p.dokumente,id); if(!d) return;
+  const w=window.open('','_blank'); if(w) w.document.write(`<title>${esc(d.name)}</title><iframe src="${d.dataUrl}" style="border:0;position:fixed;inset:0;width:100%;height:100%"></iframe>`); }
+function delDoc(id){ const p=byId(state.projects,openProjectId); confirmDel('Dokument wirklich löschen?',()=>{ p.dokumente=p.dokumente.filter(d=>d.id!==id); save(); render(); toast('Gelöscht','ok'); }); }
+function fmtSize(b){ b=num(b); return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'; }
+
+/* ---------- Mietpreisberechnung (nur Vermietung/GF) ---------- */
+function isset(v){ return v!==undefined && v!==null && v!==''; }
+function computeMietpreis(p){
+  const mp=p.mietpreis||{}; const groesse=num(p.groesse); const alte=num(p.alteMiete);
+  let neue=0;
+  if(mp.mode==='manuell'){ neue=num(mp.neueMieteManuell); }
+  else if(mp.mode==='paragraph559'){
+    const kosten = isset(mp.umlageKostenOverride) ? num(mp.umlageKostenOverride) : projectSum(p);
+    const pct = isset(mp.umlagePct) ? num(mp.umlagePct) : num(state.settings.modUmlagePct);
+    neue = alte + (kosten*pct/100)/12;
+  } else if(mp.mode==='muenchen'){ neue = msCompute(p).neueMiete;
+  } else { // mietspiegel
+    neue = num(mp.euroProQm)*groesse;
+  }
+  if(isset(mp.neueMieteOverride)) neue = num(mp.neueMieteOverride);
+  const mehr = Math.max(neue-alte, 0);
+  return { neue, alte, mehrMonat:mehr, mehrJahr:mehr*12, eqm: groesse?neue/groesse:0 };
+}
+
+/* ============================================================
+   MIETSPIEGEL MÜNCHEN 2025 — vollständiges Berechnungsschema
+   Tabelle 2 (Grundpreis), Tabelle 3 (Zu-/Abschläge €/m²), Tabelle 4 (Spannen)
+   ============================================================ */
+const MS_BAUKLASSEN = [
+  {label:'bis 1918', max:1918}, {label:'1919–1929', min:1919, max:1929},
+  {label:'1930–1948', min:1930, max:1948}, {label:'1949–1966', min:1949, max:1966},
+  {label:'1967–1977', min:1967, max:1977}, {label:'1978–1988', min:1978, max:1988},
+  {label:'1989–1998', min:1989, max:1998}, {label:'1999–2008', min:1999, max:2008},
+  {label:'2009–2018', min:2009, max:2018}, {label:'2019–2021', min:2019, max:2021},
+  {label:'2022–2023', min:2022},
+];
+// [[untereWohnflächengrenze, [11 Grundpreise nach Baualtersklasse]], ...]
+const MS_T2 = /*__MS_T2__*/[[20,[19.36,19.15,18.95,19.29,19.46,19.37,19.28,19.97,21.5,22.95,23.61]],[23,[18.57,18.36,18.16,18.51,18.68,18.59,18.5,19.18,20.71,22.17,22.82]],[25,[17.85,17.64,17.44,17.78,17.95,17.86,17.77,18.46,19.99,21.44,22.1]],[27,[17.18,16.97,16.77,17.11,17.28,17.19,17.1,17.79,19.32,20.77,21.43]],[29,[16.57,16.36,16.15,16.5,16.67,16.58,16.49,17.17,18.71,20.16,20.81]],[31,[16.0,15.79,15.59,15.94,16.11,16.02,15.93,16.61,18.14,19.6,20.25]],[33,[15.49,15.28,15.08,15.42,15.59,15.5,15.41,16.1,17.63,19.08,19.74]],[35,[15.02,14.81,14.61,14.96,15.13,15.04,14.95,15.63,17.16,18.62,19.27]],[37,[14.6,14.39,14.19,14.53,14.7,14.61,14.52,15.2,16.74,18.19,18.85]],[39,[14.21,14.0,13.8,14.15,14.32,14.23,14.14,14.82,16.35,17.81,18.46]],[41,[13.87,13.66,13.46,13.8,13.97,13.88,13.79,14.47,16.01,17.46,18.12]],[43,[13.56,13.35,13.15,13.49,13.66,13.57,13.48,14.16,15.7,17.15,17.81]],[45,[13.28,13.07,12.87,13.21,13.38,13.3,13.21,13.89,15.42,16.87,17.53]],[47,[13.03,12.82,12.62,12.97,13.14,13.05,12.96,13.64,15.17,16.63,17.28]],[49,[12.81,12.6,12.4,12.75,12.92,12.83,12.74,13.42,14.95,16.41,17.06]],[51,[12.62,12.41,12.21,12.55,12.72,12.63,12.54,13.22,14.76,16.21,16.87]],[53,[12.44,12.23,12.03,12.38,12.55,12.46,12.37,13.05,14.58,16.04,16.69]],[55,[12.29,12.08,11.88,12.22,12.39,12.3,12.21,12.9,14.43,15.88,16.54]],[57,[12.15,11.94,11.74,12.09,12.25,12.17,12.08,12.76,14.29,15.74,16.4]],[59,[12.03,11.82,11.62,11.96,12.13,12.04,11.95,12.63,14.17,15.62,16.28]],[61,[11.91,11.7,11.5,11.85,12.02,11.93,11.84,12.52,14.05,15.51,16.16]],[63,[11.81,11.6,11.4,11.74,11.91,11.82,11.73,12.42,13.95,15.4,16.06]],[65,[11.71,11.5,11.3,11.64,11.81,11.72,11.63,12.32,13.85,15.3,15.96]],[67,[11.61,11.41,11.2,11.55,11.72,11.63,11.54,12.22,13.75,15.21,15.86]],[69,[11.52,11.31,11.11,11.45,11.62,11.53,11.44,12.13,13.66,15.11,15.77]],[71,[11.43,11.22,11.01,11.36,11.53,11.44,11.35,12.03,13.57,15.02,15.67]],[73,[11.33,11.13,10.92,11.27,11.44,11.35,11.26,11.94,13.47,14.93,15.58]],[75,[11.24,11.03,10.83,11.18,11.35,11.26,11.17,11.85,13.38,14.84,15.49]],[77,[11.16,10.95,10.74,11.09,11.26,11.17,11.08,11.76,13.3,14.75,15.4]],[79,[11.07,10.86,10.66,11.0,11.17,11.08,10.99,11.68,13.21,14.66,15.32]],[81,[10.99,10.78,10.58,10.92,11.09,11.0,10.91,11.59,13.13,14.58,15.24]],[83,[10.91,10.7,10.49,10.84,11.01,10.92,10.83,11.51,13.05,14.5,15.15]],[85,[10.83,10.62,10.42,10.76,10.93,10.84,10.75,11.43,12.97,14.42,15.08]],[87,[10.75,10.54,10.34,10.69,10.86,10.77,10.68,11.36,12.89,14.35,15.0]],[89,[10.68,10.47,10.27,10.62,10.79,10.7,10.61,11.29,12.82,14.28,14.93]],[91,[10.62,10.41,10.2,10.55,10.72,10.63,10.54,11.22,12.76,14.21,14.86]],[93,[10.55,10.34,10.14,10.49,10.66,10.57,10.48,11.16,12.69,14.15,14.8]],[95,[10.49,10.28,10.08,10.43,10.6,10.51,10.42,11.1,12.63,14.09,14.74]],[97,[10.44,10.23,10.03,10.37,10.54,10.45,10.36,11.05,12.58,14.03,14.69]],[99,[10.39,10.18,9.98,10.32,10.49,10.4,10.31,11.0,12.53,13.98,14.64]],[101,[10.35,10.14,9.93,10.28,10.45,10.36,10.27,10.95,12.49,13.94,14.59]],[103,[10.31,10.1,9.9,10.24,10.41,10.32,10.23,10.91,12.45,13.9,14.56]],[105,[10.27,10.06,9.86,10.21,10.38,10.29,10.2,10.88,12.41,13.87,14.52]],[107,[10.25,10.04,9.83,10.18,10.35,10.26,10.17,10.85,12.39,13.84,14.49]],[109,[10.23,10.02,9.81,10.16,10.33,10.24,10.15,10.83,12.37,13.82,14.47]],[111,[10.21,10.0,9.8,10.14,10.31,10.22,10.13,10.82,12.35,13.8,14.46]],[113,[10.2,9.99,9.79,10.14,10.31,10.22,10.13,10.81,12.34,13.8,14.45]],[115,[10.2,9.99,9.79,10.13,10.3,10.22,10.13,10.81,12.34,13.79,14.45]],[117,[10.21,10.0,9.79,10.14,10.31,10.22,10.13,10.81,12.35,13.8,14.45]],[119,[10.22,10.01,9.81,10.15,10.32,10.23,10.14,10.82,12.36,13.81,14.47]],[121,[10.23,10.02,9.82,10.17,10.34,10.25,10.16,10.84,12.37,13.83,14.48]],[123,[10.26,10.05,9.84,10.19,10.36,10.27,10.18,10.86,12.4,13.85,14.5]],[125,[10.28,10.07,9.87,10.22,10.38,10.3,10.21,10.89,12.42,13.88,14.53]],[127,[10.31,10.1,9.9,10.25,10.42,10.33,10.24,10.92,12.45,13.91,14.56]],[129,[10.35,10.14,9.93,10.28,10.45,10.36,10.27,10.95,12.49,13.94,14.59]],[131,[10.38,10.17,9.97,10.32,10.49,10.4,10.31,10.99,12.52,13.98,14.63]],[133,[10.42,10.21,10.01,10.36,10.52,10.44,10.35,11.03,12.56,14.01,14.67]],[135,[10.46,10.25,10.05,10.4,10.57,10.48,10.39,11.07,12.6,14.06,14.71]],[137,[10.5,10.29,10.09,10.44,10.61,10.52,10.43,11.11,12.64,14.1,14.75]],[139,[10.55,10.34,10.14,10.48,10.65,10.56,10.47,11.15,12.69,14.14,14.8]],[141,[10.59,10.38,10.18,10.52,10.69,10.61,10.52,11.2,12.73,14.18,14.84]],[143,[10.63,10.42,10.22,10.57,10.74,10.65,10.56,11.24,12.77,14.23,14.88]],[145,[10.68,10.47,10.26,10.61,10.78,10.69,10.6,11.28,12.82,14.27,14.92]],[147,[10.72,10.51,10.31,10.65,10.82,10.73,10.64,11.32,12.86,14.31,14.97]],[149,[10.76,10.55,10.35,10.69,10.86,10.77,10.68,11.36,12.9,14.35,15.01]],[151,[10.79,10.59,10.38,10.73,10.9,10.81,10.72,11.4,12.93,14.39,15.04]],[153,[10.83,10.62,10.42,10.76,10.93,10.84,10.75,11.44,12.97,14.42,15.08]],[155,[10.86,10.65,10.45,10.79,10.96,10.87,10.78,11.47,13.0,14.45,15.11]],[157,[10.89,10.68,10.48,10.82,10.99,10.9,10.81,11.49,13.03,14.48,15.14]],[159,[10.91,10.7,10.5,10.84,11.01,10.93,10.84,11.52,13.05,14.5,15.16]]];
+
+const MS_WOHNLAGE = [
+  {key:'durchschnitt', label:'Durchschnittliche Lage', val:0.00, zentral:false},
+  {key:'gut', label:'Gute Lage', val:0.43, zentral:false},
+  {key:'beste', label:'Beste Lage', val:2.10, zentral:false},
+  {key:'z_durchschnitt', label:'Zentrale durchschnittliche Lage', val:0.80, zentral:true},
+  {key:'z_gut', label:'Zentrale gute Lage', val:2.29, zentral:true},
+  {key:'z_beste', label:'Zentrale beste Lage', val:2.70, zentral:true},
+];
+const MS_GEBAEUDE = [
+  {key:'', label:'– keiner –', val:0},
+  {key:'hochhaus', label:'Hochhaus / höheres Gebäude (E+6, Bj 1949–1998)', val:-0.96},
+  {key:'wohnblock', label:'Wohnblock (E+5, mit Grünfläche, ohne Aufzug)', val:-1.13},
+];
+const MS_HAUSTYP = [
+  {key:'anderer', label:'Anderer Haustyp (Neubau nach 1948)', val:0.00},
+  {key:'sehr_einfach_alt', label:'Sehr einfacher Altbau', val:-2.58},
+  {key:'einfach_alt', label:'Einfacher Altbau', val:-1.21},
+  {key:'gut_alt', label:'Guter Altbau', val:0.36},
+  {key:'einfach_nk', label:'Einfacher Nachkriegsbau (Bj 1949–1977)', val:-1.14},
+];
+const MS_FUSSBODEN = [
+  {key:'normal', label:'Weder einfacher noch guter Boden', val:0.00},
+  {key:'ohne', label:'Ohne Fußbodenbelag', val:-1.54},
+  {key:'einfach', label:'Einfacher Boden (Teppich/PVC/Vinyl)', val:-1.12},
+  {key:'gut', label:'Guter Boden (Parkett/Laminat/Naturstein/Fliesen)', val:1.37},
+];
+const MS_SANITAER = [
+  {key:'zusatz', label:'Besondere Zusatzausstattung im Bad', val:0.62},
+  {key:'handtuch', label:'Handtuchheizkörper (nicht elektrisch)', val:0.62},
+  {key:'dusche', label:'Separate bodengleiche Dusche', val:0.62},
+  {key:'bad6', label:'Bad ≥ 6 m² oder zweites Bad', val:0.62},
+  {key:'modbad', label:'Modernisiertes Bad (ab 2019, Bj < 1999)', val:0.62},
+];
+const MS_KUECHE = [
+  {key:'offen', label:'Offene Küche', val:0.55},
+  {key:'ceran', label:'Ceran-/Induktionskochfeld', val:0.53},
+  {key:'kuehl', label:'Kühlschrank / Kühl-Gefrierkombi', val:0.53},
+  {key:'spuel', label:'Geschirrspülmaschine', val:0.53},
+];
+function msBauIndex(year){
+  year=parseInt(year,10); if(!year) return -1;
+  for(let i=0;i<MS_BAUKLASSEN.length;i++){ const k=MS_BAUKLASSEN[i]; if((k.min==null||year>=k.min)&&(k.max==null||year<=k.max)) return i; }
+  return MS_BAUKLASSEN.length-1;
+}
+function msFlaecheRow(size){
+  size=num(size); if(size<=0||!MS_T2.length) return null;
+  const x = Number.isInteger(size)? size : Math.ceil(size); // Zwischenwerte → nächsthöhere Kategorie
+  if(x<=MS_T2[0][0]) return 0;
+  for(let i=0;i<MS_T2.length;i++){
+    const lower=MS_T2[i][0]; const upper = i<MS_T2.length-1 ? MS_T2[i+1][0]-1 : lower+1;
+    if(x>=lower && x<=upper) return i;
+  }
+  return MS_T2.length-1;
+}
+function msFlaecheLabel(i){ if(i==null||!MS_T2.length) return '—'; const lo=MS_T2[i][0]; const hi=i<MS_T2.length-1?MS_T2[i+1][0]-1:lo+1; return lo+'–'+hi; }
+function msGrundpreis(size, year){ const ri=msFlaecheRow(size), ci=msBauIndex(year); if(ri==null||ci<0) return null; return MS_T2[ri][1][ci]; }
+
+function msDefaults(){ return {wohnlage:'durchschnitt',gebaeudetyp:'',haustyp:'anderer',fussboden:'normal',
+  heizUnvoll:false,heizFussboden:false,sanitaer:{},kueche:{},modBoden:false,balkon:false,besAusst:false,modFenster:false,
+  bezug:'mittel',aufschlagPct:0,abweichung:0,betriebskosten:0,baujahrOverride:'',flaecheOverride:''}; }
+function mucObj(p){ if(!p.mietpreis) p.mietpreis={}; if(!p.mietpreis.muc) p.mietpreis.muc=msDefaults(); return p.mietpreis.muc; }
+function updMuc(field,value){ const p=byId(state.projects,openProjectId); const m=mucObj(p); m[field]=value; p.mietpreis.neueMiete=computeMietpreis(p).neue; save(); render(); }
+function updMucSub(group,key,checked){ const p=byId(state.projects,openProjectId); const m=mucObj(p); m[group]=m[group]||{}; m[group][key]=checked; p.mietpreis.neueMiete=computeMietpreis(p).neue; save(); render(); }
+
+function msCompute(p){
+  const m = (p.mietpreis && p.mietpreis.muc) ? p.mietpreis.muc : {};
+  const size = isset(m.flaecheOverride) ? num(m.flaecheOverride) : num(p.groesse);
+  const we = byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId);
+  const year = isset(m.baujahrOverride) ? m.baujahrOverride : (we?we.baujahr:'');
+  const grund = msGrundpreis(size, year);
+  let zu=0, ab=0; const items=[];
+  const add=(label,val)=>{ if(val>0) zu+=val; else if(val<0) ab+=Math.abs(val); if(val) items.push({label,val}); };
+  const wl=MS_WOHNLAGE.find(x=>x.key===m.wohnlage)||MS_WOHNLAGE[0]; add('Wohnlage: '+wl.label, wl.val);
+  const zentral=wl.zentral;
+  if(m.gebaeudetyp){ const g=MS_GEBAEUDE.find(x=>x.key===m.gebaeudetyp); if(g&&g.val) add(g.label,g.val); }
+  const ht=MS_HAUSTYP.find(x=>x.key===m.haustyp)||MS_HAUSTYP[0]; add('Haustyp: '+ht.label, ht.val);
+  if(m.heizUnvoll) add('Unvollständige Beheizung',-2.21);
+  if(m.heizFussboden) add('Fußbodenheizung',1.00);
+  MS_SANITAER.forEach(x=>{ if(m.sanitaer&&m.sanitaer[x.key]) add(x.label,x.val); });
+  MS_KUECHE.forEach(x=>{ if(m.kueche&&m.kueche[x.key]) add(x.label,x.val); });
+  const fb=MS_FUSSBODEN.find(x=>x.key===m.fussboden)||MS_FUSSBODEN[0]; add('Fußboden: '+fb.label, fb.val);
+  if(m.modBoden) add('Modernisierter Boden',1.86);
+  if(m.balkon) add('Terrasse/Balkon/Loggia',0.55);
+  if(m.besAusst) add('Besondere Ausstattung',0.77);
+  if(m.modFenster) add('Modernisierte Fenster',2.10);
+  const bk=num(m.betriebskosten);
+  const found = grund!=null && size>0;
+  const mittel = found ? grund + zu - ab + bk : null;
+  const spU = zentral? -3.71 : -2.81, spO = zentral? 3.80 : 2.77;
+  const unten = mittel!=null? mittel+spU : null, oben = mittel!=null? mittel+spO : null;
+  let basis = mittel; if(m.bezug==='unten') basis=unten; else if(m.bezug==='oben') basis=oben;
+  const abw=num(m.abweichung), auf=num(m.aufschlagPct);
+  const eqm = (basis!=null) ? (basis+abw)*(1+auf/100) : 0;
+  return { size, year, grund, zu, ab, bk, mittel, unten, oben, spU, spO, zentral, items, abw, auf, eqm, neueMiete: found? eqm*size : 0, found };
+}
+
+function renderMietpreisMuenchen(p, mayEdit){
+  const dis = mayEdit?'':'disabled';
+  const m = mucObj(p);
+  const r = msCompute(p);
+  const ci = msBauIndex(r.year);
+  const bauLabel = ci>=0 ? MS_BAUKLASSEN[ci].label : '—';
+  const flLabel = msFlaecheLabel(msFlaecheRow(r.size));
+  const selOf=(field,opts)=>`<select ${dis} onchange="updMuc('${field}',this.value)">${opts.map(o=>`<option value="${o.key}" ${(m[field]!=null?m[field]:opts[0].key)===o.key?'selected':''}>${esc(o.label)} (${o.val>0?'+':''}${o.val.toFixed(2)})</option>`).join('')}</select>`;
+  const chkSub=(grp,x)=>`<label style="display:block;font-size:13px;margin:4px 0;font-weight:500"><input type="checkbox" style="width:auto;margin-right:6px" ${m[grp]&&m[grp][x.key]?'checked':''} ${dis} onchange="updMucSub('${grp}','${x.key}',this.checked)">${esc(x.label)} <span class="muted">(+${x.val.toFixed(2)})</span></label>`;
+  const chk1=(field,label,val)=>`<label style="display:block;font-size:13px;margin:4px 0;font-weight:500"><input type="checkbox" style="width:auto;margin-right:6px" ${m[field]?'checked':''} ${dis} onchange="updMuc('${field}',this.checked)">${esc(label)} <span class="muted">(${val>0?'+':''}${val.toFixed(2)})</span></label>`;
+  const dataCheck = r.found ? `<span class="pill green">✓ Daten übernommen</span>` : `<span class="pill red">Wohnfläche &amp; Baujahr nötig</span>`;
+  return `
+   <div class="card" style="background:#eef4fb">
+     <div class="toolbar"><b style="flex:1">Automatisch übernommene Projektdaten</b>${dataCheck}</div>
+     <table class="tbl">
+       <tr><td>Wohnfläche (aus Projekt)</td><td><b>${r.size?qm(r.size):'—'}</b> → Kategorie ${esc(flLabel)} m²
+         <input type="number" step="0.01" placeholder="überschreiben" style="max-width:150px;display:inline-block;margin-left:8px" ${dis} value="${isset(m.flaecheOverride)?m.flaecheOverride:''}" onchange="updMuc('flaecheOverride',this.value)"></td></tr>
+       <tr><td>Baujahr (aus Wirtschaftseinheit)</td><td><b>${esc(r.year||'—')}</b> → Baualtersklasse ${esc(bauLabel)}
+         <input type="number" placeholder="überschr. (Kernsan.)" style="max-width:170px;display:inline-block;margin-left:8px" ${dis} value="${isset(m.baujahrOverride)?m.baujahrOverride:''}" onchange="updMuc('baujahrOverride',this.value)"></td></tr>
+       <tr><td><b>Grundpreis (Tabelle 2)</b></td><td><b>${r.found?eur(r.grund)+' /m²':'—'}</b></td></tr>
+     </table>
+   </div>
+   <div class="card">
+     <b>Arbeitsschritt 3 — Zu- und Abschläge (€/m²/Monat)</b>
+     <div class="grid2" style="margin-top:8px">
+       <label class="fld"><span>3.1 Wohnlage (genau eine) <a href="https://geoportal-karten-2025.muenchen.de/mietspiegel_wohnlage/" target="_blank" rel="noopener noreferrer" style="font-weight:400;font-size:11px">↗ Wohnlagen-Karte München</a></span>${selOf('wohnlage',MS_WOHNLAGE)}</label>
+       <label class="fld"><span>3.2 Gebäudetyp (höchstens einer)</span>${selOf('gebaeudetyp',MS_GEBAEUDE)}</label>
+       <label class="fld"><span>3.3 Haustyp (genau einer)</span>${selOf('haustyp',MS_HAUSTYP)}</label>
+       <label class="fld"><span>3.7 Fußboden (genau einer)</span>${selOf('fussboden',MS_FUSSBODEN)}</label>
+     </div>
+     <div class="grid3" style="margin-top:6px">
+       <div><div class="muted small" style="font-weight:700;margin-bottom:2px">3.4 Heizung</div>
+         ${chk1('heizUnvoll','Unvollständige Beheizung',-2.21)}${chk1('heizFussboden','Fußbodenheizung (Bj < 1999)',1.00)}</div>
+       <div><div class="muted small" style="font-weight:700;margin-bottom:2px">3.5 Sanitär (stapelbar)</div>
+         ${MS_SANITAER.map(x=>chkSub('sanitaer',x)).join('')}</div>
+       <div><div class="muted small" style="font-weight:700;margin-bottom:2px">3.6 Küche (stapelbar)</div>
+         ${MS_KUECHE.map(x=>chkSub('kueche',x)).join('')}</div>
+     </div>
+     <div class="grid2" style="margin-top:6px">
+       <div><div class="muted small" style="font-weight:700;margin-bottom:2px">3.7/3.8 Boden & Balkon</div>
+         ${chk1('modBoden','Modernisierter Boden (ab 2019, Bj < 2019)',1.86)}${chk1('balkon','Terrasse/Balkon/Loggia (Bj < 1999)',0.55)}</div>
+       <div><div class="muted small" style="font-weight:700;margin-bottom:2px">3.9 Weitere Merkmale</div>
+         ${chk1('besAusst','Besondere Ausstattung (E-Rollladen/Videosprechanlage)',0.77)}${chk1('modFenster','Modernisierte Fenster (Bj < 1949)',2.10)}</div>
+     </div>
+   </div>
+   <div class="card" style="background:#f1f8f1">
+     <b>Arbeitsschritt 6 — Ergebnis (Tabelle 4: Spannen)</b>
+     <table class="tbl" style="margin-top:8px">
+       <tr><td>Grundpreis</td><td class="num">${r.found?eur(r.grund):'—'}</td></tr>
+       <tr><td>+ Summe Zuschläge</td><td class="num">+${eur(r.zu)}</td></tr>
+       <tr><td>− Summe Abschläge</td><td class="num">−${eur(r.ab)}</td></tr>
+       ${r.bk?`<tr><td>+ Betriebskosten (Inklusivmiete)</td><td class="num">+${eur(r.bk)}</td></tr>`:''}
+       <tr style="font-weight:700"><td>Durchschn. ortsübliche Miete (Mittelwert)</td><td class="num">${r.found?eur(r.mittel)+' /m²':'—'}</td></tr>
+       <tr><td>Untere Spanne (${r.spU.toFixed(2)})</td><td class="num">${r.found?eur(r.unten)+' /m²':'—'}</td></tr>
+       <tr><td>Obere Spanne (+${r.spO.toFixed(2)})</td><td class="num">${r.found?eur(r.oben)+' /m²':'—'}</td></tr>
+     </table>
+     <p class="muted small">${r.zentral?'Zentrale':'Nicht zentrale'} Wohnlage → Schwankungsbreite ${r.spU.toFixed(2)} / +${r.spO.toFixed(2)} €/m² (Tabelle 4).</p>
+   </div>
+   <div class="card">
+     <b>Anzusetzender Wert</b>
+     <div class="grid3" style="margin-top:8px">
+       <label class="fld"><span>Bezugswert</span><select ${dis} onchange="updMuc('bezug',this.value)">
+         <option value="unten" ${m.bezug==='unten'?'selected':''}>Untere Grenze</option>
+         <option value="mittel" ${(m.bezug||'mittel')==='mittel'?'selected':''}>Mittelwert (Durchschnitt)</option>
+         <option value="oben" ${m.bezug==='oben'?'selected':''}>Obere Grenze</option>
+       </select></label>
+       <label class="fld"><span>Begründete Abweichung €/m² (AS 5)</span><input type="number" step="0.01" ${dis} value="${isset(m.abweichung)?m.abweichung:''}" placeholder="0,00" onchange="updMuc('abweichung',this.value)"></label>
+       <label class="fld"><span>Aufschlag (%)</span><input type="number" step="0.1" ${dis} value="${isset(m.aufschlagPct)?m.aufschlagPct:''}" placeholder="0" onchange="updMuc('aufschlagPct',this.value)">
+         ${mayEdit?`<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><button class="secondary small" onclick="updMuc('aufschlagPct',0)">0%</button><button class="secondary small" onclick="updMuc('aufschlagPct',10)">+10% (Mietpreisbremse)</button><button class="secondary small" onclick="updMuc('aufschlagPct',15)">+15%</button><button class="secondary small" onclick="updMuc('aufschlagPct',20)">+20%</button></div>`:''}</label>
+     </div>
+     <label class="fld"><span>Betriebskosten-Zuschlag bei Inklusivmiete €/m² (AS 1, optional)</span><input type="number" step="0.01" ${dis} value="${isset(m.betriebskosten)?m.betriebskosten:''}" placeholder="0,00 (Nettomiete)" onchange="updMuc('betriebskosten',this.value)"></label>
+     <div class="kpi-row" style="margin-top:6px">
+       <div class="kpi"><div class="v">${r.found?eur(r.eqm):'—'}</div><div class="l">Angesetzte Miete /m²</div></div>
+       <div class="kpi"><div class="v">${r.found?eur(r.neueMiete):'—'}</div><div class="l">Neue Miete /Monat (× ${r.size||0} m²)</div></div>
+     </div>
+     <p class="muted small">Angesetzt: ${m.bezug==='unten'?'untere Grenze':(m.bezug==='oben'?'obere Grenze':'Mittelwert')}${r.abw?` ${r.abw>0?'+':''}${r.abw.toFixed(2)} €/m²`:''}${r.auf?` , +${r.auf}% Aufschlag`:''}. Dieser Wert fließt unten in „Neue Miete" und die Amortisation ein.</p>
+   </div>`;
+}
+function applyMietspiegel(id){
+  const p=byId(state.projects,openProjectId); const mp=p.mietpreis||(p.mietpreis={}); const m=byId(state.mietspiegel,id);
+  mp.mietspiegelId=id; if(m) mp.euroProQm=num(m.euroProQm); mp.neueMiete=computeMietpreis(p).neue; save(); render();
+}
+function updMietpreis(field,value){
+  const p=byId(state.projects,openProjectId); if(!p.mietpreis) p.mietpreis={};
+  p.mietpreis[field]=value; p.mietpreis.neueMiete=computeMietpreis(p).neue; save(); render();
+}
+function renderMietpreis(p){
+  const mayEdit = can('editMietpreis') && (p.status==='entwurf' || p.status==='vermietung');
+  const mp = p.mietpreis || (p.mietpreis={mode:state.settings.rentMode||'mietspiegel'});
+  if(!mp.mode) mp.mode = state.settings.rentMode || 'mietspiegel';
+  const res = computeMietpreis(p);
+  const dis = mayEdit ? '' : 'disabled';
+  const modeSel=`<select ${dis} onchange="updMietpreis('mode',this.value)">
+    <option value="mietspiegel" ${mp.mode==='mietspiegel'?'selected':''}>Aus Mietspiegel (€/m² × Fläche)</option>
+    <option value="muenchen" ${mp.mode==='muenchen'?'selected':''}>München 2025 (qualifizierter Mietspiegel)</option>
+    <option value="manuell" ${mp.mode==='manuell'?'selected':''}>Manuell durch Vermietung</option>
+    <option value="paragraph559" ${mp.mode==='paragraph559'?'selected':''}>§559 Modernisierungsumlage</option>
+  </select>`;
+  let modeBody='';
+  if(mp.mode==='mietspiegel'){
+    const msOpts=['<option value="">– Eintrag wählen –</option>'].concat(state.mietspiegel.map(m=>{
+      const lbl=[m.lage,m.wohnungstyp,(m.baujahrVon||m.baujahrBis)?((m.baujahrVon||'')+'–'+(m.baujahrBis||'')):''].filter(Boolean).join(' / ');
+      return `<option value="${m.id}" ${mp.mietspiegelId===m.id?'selected':''}>${esc(lbl||'Eintrag')} — ${eur(m.euroProQm)}/m²</option>`;
+    })).join('');
+    modeBody=`
+      <div class="grid2">
+        <label class="fld"><span>Mietspiegel-Eintrag</span><select ${dis} onchange="applyMietspiegel(this.value)">${msOpts}</select></label>
+        <label class="fld"><span>€/m² (anpassbar)</span><input type="number" step="0.01" ${dis} value="${isset(mp.euroProQm)?mp.euroProQm:''}" onchange="updMietpreis('euroProQm',this.value)"></label>
+      </div>
+      <p class="muted small">Berechnung: ${eur(num(mp.euroProQm))}/m² × ${qm(p.groesse)} = <b>${eur(num(mp.euroProQm)*num(p.groesse))}</b></p>`;
+  } else if(mp.mode==='paragraph559'){
+    const kosten=isset(mp.umlageKostenOverride)?num(mp.umlageKostenOverride):projectSum(p);
+    const pct=isset(mp.umlagePct)?num(mp.umlagePct):num(state.settings.modUmlagePct);
+    modeBody=`
+      <div class="grid2">
+        <label class="fld"><span>Umlagefähige Modernisierungskosten</span><input type="number" step="0.01" ${dis} value="${isset(mp.umlageKostenOverride)?mp.umlageKostenOverride:''}" placeholder="${projectSum(p).toFixed(2)} (Projektsumme)" onchange="updMietpreis('umlageKostenOverride',this.value)"></label>
+        <label class="fld"><span>Umlagesatz (% / Jahr)</span><input type="number" step="0.1" ${dis} value="${isset(mp.umlagePct)?mp.umlagePct:''}" placeholder="${num(state.settings.modUmlagePct)}" onchange="updMietpreis('umlagePct',this.value)"></label>
+      </div>
+      <p class="muted small">${eur(kosten)} × ${pct}% = ${eur(kosten*pct/100)}/Jahr → +${eur(kosten*pct/100/12)}/Monat auf alte Miete ${eur(p.alteMiete)}.</p>`;
+  } else if(mp.mode==='muenchen'){
+    modeBody=renderMietpreisMuenchen(p, mayEdit);
+  } else {
+    modeBody=`<label class="fld"><span>Neue Miete (€/Monat)</span><input type="number" step="0.01" ${dis} value="${isset(mp.neueMieteManuell)?mp.neueMieteManuell:''}" onchange="updMietpreis('neueMieteManuell',this.value)"></label>`;
+  }
+  const overrideField = (mp.mode!=='manuell')
+    ? `<label class="fld"><span>Endmiete manuell anpassen (optional)</span><input type="number" step="0.01" ${dis} value="${isset(mp.neueMieteOverride)?mp.neueMieteOverride:''}" placeholder="berechnet: ${res.neue.toFixed(2)}" onchange="updMietpreis('neueMieteOverride',this.value)"></label>` : '';
+  const lockNote = !can('editMietpreis') ? `<p class="muted small" style="color:var(--warn)">Nur Vermietung oder Geschäftsführung können die Mietpreisberechnung anpassen.</p>` : '';
+  return `
+    <div class="card">
+      <h2>Mietpreisberechnung</h2>
+      ${lockNote}
+      <label class="fld"><span>Berechnungsmodus</span>${modeSel}</label>
+      ${modeBody}
+      ${overrideField}
+      <label class="fld"><span>Notiz</span><textarea ${dis} onchange="updMietpreis('note',this.value)">${esc(mp.note||'')}</textarea></label>
+    </div>
+    <div class="card"><h2>Ergebnis</h2>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v">${eur(res.alte)}</div><div class="l">Alte Miete / Monat</div></div>
+        <div class="kpi"><div class="v">${eur(res.neue)}</div><div class="l">Neue Miete / Monat</div></div>
+        <div class="kpi"><div class="v">${eur(res.mehrMonat)}</div><div class="l">Mietmehrertrag / Monat</div></div>
+        <div class="kpi"><div class="v">${eur(res.mehrJahr)}</div><div class="l">Mietmehrertrag / Jahr</div></div>
+      </div>
+      <p class="muted small">Neue Miete entspricht ${eur(res.eqm)}/m². Der Mietmehrertrag fließt in die Amortisation des Genehmigungsantrags ein.</p>
+    </div>`;
+}
+
+/* ============================================================
+   GENEHMIGUNGSANTRAG & FREIGABE-WORKFLOW
+   ============================================================ */
+// Wer darf Gewerke aktuell editieren? TOB im Entwurf, Prüfer in der techn. Prüfung.
+function editorMode(p){
+  if(!p) return null;
+  if(can('editProject') && p.status==='entwurf') return 'tob';
+  if(can('reviewTech') && p.status==='pruefung') return 'pruefer';
+  return null;
+}
+function amortisation(p){
+  const sum=projectSum(p); const mp=computeMietpreis(p); const jahr=mp.mehrJahr;
+  const jahre = jahr>0 ? sum/jahr : Infinity; const ziel=num(state.settings.amortYears)||10;
+  return { sum, neue:mp.neue, alte:mp.alte, mehrMonat:mp.mehrMonat, mehrJahr:jahr, jahre, ziel, ok:isFinite(jahre)&&jahre<=ziel&&jahr>0 };
+}
+/* ---------- Benachrichtigungen an den TOB (Antragsteller) ---------- */
+function notifyTob(p, text){
+  if(!Array.isArray(state.notifications)) state.notifications=[];
+  const to=p.erstelltVon; if(!to || to===currentUserId) return; // sich selbst nicht benachrichtigen
+  state.notifications.push({id:uid('n'), to, projectId:p.id, text, at:Date.now(), read:false});
+}
+function notifyChange(p){
+  if(!Array.isArray(state.notifications)) state.notifications=[];
+  const to=p.erstelltVon; if(!to || to===currentUserId) return;
+  let n=state.notifications.find(x=>x.to===to && x.projectId===p.id && x.kind==='change' && !x.read);
+  if(n){ n.count=(n.count||1)+1; n.at=Date.now(); n.text=`${n.count} Änderung(en) am Antrag ${p.nummer}`; }
+  else state.notifications.push({id:uid('n'), to, projectId:p.id, kind:'change', count:1, text:`Änderung am Antrag ${p.nummer}`, at:Date.now(), read:false});
+}
+function myUnread(){ const u=currentUserId; return (state.notifications||[]).filter(n=>n.to===u && !n.read); }
+function markProjectNotifsRead(pid){ const u=currentUserId; let ch=false; (state.notifications||[]).forEach(n=>{ if(n.to===u && n.projectId===pid && !n.read){ n.read=true; ch=true; } }); if(ch) save(); }
+function markAllNotifRead(){ const u=currentUserId; (state.notifications||[]).forEach(n=>{ if(n.to===u) n.read=true; }); save(); render(); }
+
+function setStatus(p,newStatus){
+  p.genehmigung=p.genehmigung||{history:[],comments:[]};
+  const who=currentUser(); const role=who&&ROLES[who.role]?ROLES[who.role].short:'';
+  p.status=newStatus;
+  p.genehmigung.history.push({at:Date.now(),by:currentUserId,to:newStatus});
+  if(newStatus==='genehmigt') p.genehmigtAt=Date.now();
+  notifyTob(p, `Antrag ${p.nummer}: Status „${(STATUS[newStatus]||{}).label||newStatus}"${who?` durch ${who.name}`:''}`);
+  save(); renderSidebar();
+}
+function addCommentText(p,text){ if(!text) return; p.genehmigung=p.genehmigung||{history:[],comments:[]}; p.genehmigung.comments.push({at:Date.now(),by:currentUserId,stage:p.status,text}); }
+function logPruef(p,c){ p.genehmigung=p.genehmigung||{history:[],comments:[]}; (p.genehmigung.prueferChanges=p.genehmigung.prueferChanges||[]).push(Object.assign({at:Date.now(),by:currentUserId},c)); notifyChange(p); }
+
+// Generische Freigabe-Bestätigung (Zwei-Schritt: Aktion -> Bestätigen)
+function confirmAction(title, msg, label, cls, onYes){
+  openModal(title, `<p>${esc(msg)}</p>`,
+    `<button class="secondary" onclick="closeModal()">Abbrechen</button>
+     <button class="${cls||'success'}" id="cfmAct">${esc(label)}</button>`);
+  el('cfmAct').onclick = ()=>{ closeModal(); onYes(); };
+}
+function submitAntrag(){
+  const p=byId(state.projects,openProjectId);
+  if(!(p.gewerke||[]).length){ toast('Keine Gewerke angelegt','err'); return; }
+  if(projectSum(p)<=0){ toast('Bitte zuerst Mengen kalkulieren','err'); return; }
+  const ohneAN=(p.gewerke||[]).some(g=>!g.auftragnehmerId);
+  confirmAction('Antrag einreichen',
+    `Genehmigungsantrag ${p.nummer} verbindlich einreichen und an die technische Prüfung übergeben?`+(ohneAN?' Achtung: nicht jedem Gewerk ist ein Auftragnehmer zugewiesen.':''),
+    'Verbindlich einreichen','success', ()=>{ setStatus(p,'pruefung'); render(); toast('Antrag eingereicht — beim technischen Prüfer','ok'); });
+}
+function approveStage(target){
+  const p=byId(state.projects,openProjectId);
+  const txt={ vermietung:['Technische Freigabe','Technische Prüfung abschließen und an die Vermietung übergeben?','An Vermietung übergeben'],
+    gl:['Freigabe Vermietung','Mietpreisberechnung bestätigen und an die Geschäftsleitung freigeben?','An Geschäftsleitung freigeben'],
+    gf:['Freigabe Geschäftsleitung','Antrag freigeben und an die Geschäftsführung weiterleiten?','An Geschäftsführung freigeben'],
+    genehmigt:['Endgültige Genehmigung','Antrag '+p.nummer+' endgültig genehmigen? Er wird abgeschlossen und ins Archiv verschoben.','Endgültig genehmigen'] }[target];
+  confirmAction(txt[0], txt[1], txt[2], 'success', ()=>{ setStatus(p,target); render(); toast(target==='genehmigt'?'Endgültig genehmigt':'Freigegeben','ok'); });
+}
+function reopenAntrag(){
+  const p=byId(state.projects,openProjectId); if(!p) return;
+  confirmAction('Antrag überarbeiten', `Abgelehnten Antrag ${p.nummer} zur Überarbeitung wieder öffnen? Er kehrt in den Entwurf zurück und kann neu eingereicht werden. Der bisherige Verlauf bleibt erhalten.`,
+    'Wieder öffnen','warn', ()=>{ setStatus(p,'entwurf'); render(); toast('Antrag wieder geöffnet — kann bearbeitet werden','ok'); });
+}
+function rejectAntrag(){ openModal('Antrag ablehnen', `<label class="fld"><span>Begründung</span><textarea id="wfReason"></textarea></label>`,
+  `<button class="secondary" onclick="closeModal()">Abbrechen</button><button class="danger" onclick="doReject()">Ablehnen</button>`); }
+function doReject(){ const p=byId(state.projects,openProjectId); addCommentText(p,'Abgelehnt: '+(val('wfReason')||'(ohne Begründung)')); setStatus(p,'abgelehnt'); closeModal(); render(); toast('Abgelehnt','ok'); }
+function returnAntrag(target){ openModal('Zurückgeben', `<label class="fld"><span>Hinweis (optional)</span><textarea id="wfReason"></textarea></label>`,
+  `<button class="secondary" onclick="closeModal()">Abbrechen</button><button class="warn" onclick="doReturn('${target}')">Zurückgeben</button>`); }
+function doReturn(target){ const p=byId(state.projects,openProjectId); const r=val('wfReason'); if(r) addCommentText(p,'Zurückgegeben: '+r); setStatus(p,target); closeModal(); render(); toast('Zurückgegeben','ok'); }
+function addComment(){ const p=byId(state.projects,openProjectId); const t=val('antComment'); if(!t) return; addCommentText(p,t); save(); render(); }
+
+function antragStepper(p){
+  const steps=[['entwurf','Entwurf'],['pruefung','Techn. Prüfung'],['vermietung','Vermietung'],['gl','Geschäftsleitung'],['gf','Geschäftsführung'],['genehmigt','Genehmigt']];
+  if(p.status==='abgelehnt'){
+    return steps.slice(0,5).map(s=>`<span class="pill gray">${s[1]}</span>`).join(' <span class="muted">›</span> ')+' <span class="muted">›</span> <span class="pill red">Abgelehnt</span>';
+  }
+  const cur=steps.findIndex(s=>s[0]===p.status);
+  return steps.map((s,i)=>`<span class="pill ${i<cur?'green':(i===cur?'blue':'gray')}">${i<cur?'✓ ':''}${s[1]}</span>`).join(' <span class="muted">›</span> ');
+}
+function antragActions(p){
+  const st=p.status; const b=[];
+  if(st==='entwurf' && can('submitAntrag')) b.push(`<button class="success" onclick="submitAntrag()">Genehmigungsantrag einreichen</button>`);
+  if(st==='pruefung' && can('reviewTech')){ b.push(`<button class="success" onclick="approveStage('vermietung')">Freigeben → Vermietung</button>`); b.push(`<button class="secondary" onclick="returnAntrag('entwurf')">Zurück an TOB</button>`); b.push(`<button class="danger" onclick="rejectAntrag()">Ablehnen</button>`); }
+  if(st==='vermietung' && can('approveVermietung')){ b.push(`<button class="success" onclick="approveStage('gl')">Mietpreis bestätigen → Geschäftsleitung</button>`); b.push(`<button class="secondary" onclick="returnAntrag('pruefung')">Zurück an Prüfer</button>`); b.push(`<button class="danger" onclick="rejectAntrag()">Ablehnen</button>`); }
+  if(st==='gl' && can('approveGL')){ b.push(`<button class="success" onclick="approveStage('gf')">Freigeben → Geschäftsführung</button>`); b.push(`<button class="secondary" onclick="returnAntrag('vermietung')">Zurück an Vermietung</button>`); b.push(`<button class="danger" onclick="rejectAntrag()">Ablehnen</button>`); }
+  if(st==='gf' && can('approveGF')){ b.push(`<button class="success" onclick="approveStage('genehmigt')">Endgültig genehmigen</button>`); b.push(`<button class="secondary" onclick="returnAntrag('gl')">Zurück an GL</button>`); b.push(`<button class="danger" onclick="rejectAntrag()">Ablehnen</button>`); }
+  if(st==='genehmigt') b.push(`<span class="pill green">✓ Genehmigt am ${p.genehmigtAt?fdate(fmtISO(p.genehmigtAt)):''}</span>`);
+  if(st==='abgelehnt' && can('submitAntrag') && p.erstelltVon===currentUserId) b.push(`<button class="warn" onclick="reopenAntrag()">Überarbeiten & neu einreichen</button>`);
+  return b.join(' ');
+}
+function renderPrueferChanges(p){
+  const ch=(p.genehmigung&&p.genehmigung.prueferChanges)||[]; if(!ch.length) return '';
+  const rows=ch.slice().reverse().map(c=>{ const g=byId(p.gewerke,c.gewerkId); const who=byId(state.employees,c.by);
+    const what=c.posNr?`Position ${esc(c.posNr)} (Menge)`:(c.field?esc(fieldLabel(c.field)):'');
+    return `<tr><td>${esc(g?g.gewerk:'(gelöscht)')}</td><td>${what}</td><td>${esc(String(c.from))} → <b>${esc(String(c.to))}</b></td><td>${esc(who?who.name:'')} · ${c.at?fdate(fmtISO(c.at)):''}</td></tr>`;
+  }).join('');
+  return `<div class="card" style="background:var(--yellow);border:1px solid var(--yellowline)">
+    <h2>Änderungen durch den technischen Prüfer</h2>
+    <table class="tbl"><thead><tr><th>Gewerk</th><th>Feld / Position</th><th>Änderung</th><th>von</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function fieldLabel(f){ return {auftragnehmerId:'Auftragnehmer',startDate:'Start',endDate:'Ende',beschreibung:'Beschreibung'}[f]||f; }
+
+function renderAntragSheet(p){
+  const hv=byId(state.hausverwaltungen,p.hausverwaltungId), we=byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId);
+  const am=amortisation(p);
+  const gewRows=(p.gewerke||[]).map(g=>{ const an=byId(state.auftragnehmer,g.auftragnehmerId);
+    const zeit=(g.startDate||g.endDate)?`${fdate(g.startDate)} – ${fdate(g.endDate)}`:'–';
+    return `<tr><td><b>${esc(g.gewerk||'')}</b></td><td>${esc(an?an.name:'–')}</td><td>${zeit}</td><td class="small">${esc(g.beschreibung||'')}</td><td class="num">${eur(gewerkSum(g))}</td></tr>`;
+  }).join('') || `<tr><td colspan="5"><div class="empty">Keine Gewerke.</div></td></tr>`;
+  const amBadge = am.mehrJahr<=0 ? `<span class="pill gray">Kein Mietmehrertrag — Amortisation nicht berechenbar</span>`
+    : (am.ok ? `<span class="pill green">Wirtschaftlich (≤ ${am.ziel} Jahre Zielschwelle)</span>` : `<span class="pill red">Über Zielschwelle von ${am.ziel} Jahren</span>`);
+  return `
+    <div class="card">
+      <h2>Genehmigungsantrag — ${esc(p.nummer)} · ${esc(p.name)}</h2>
+      <div class="grid2">
+        <table class="tbl">
+          <tr><td>Hausverwaltung</td><td><b>${esc(hv?hv.name:'–')}</b></td></tr>
+          <tr><td>Wirtschaftseinheit</td><td>${esc(we?we.name:'–')}</td></tr>
+          <tr><td>Mieteinheit</td><td>${esc(p.me||'–')}</td></tr>
+          <tr><td>Adresse</td><td>${esc([p.strasse,[p.plz,p.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')||'–')}</td></tr>
+        </table>
+        <table class="tbl">
+          <tr><td>Mieter</td><td>${esc(p.mieter||'–')}</td></tr>
+          <tr><td>Wohnfläche</td><td>${p.groesse?qm(p.groesse):'–'}</td></tr>
+          <tr><td>Alte Miete</td><td>${eur(am.alte)} / Monat</td></tr>
+          <tr><td>Auszugsdatum</td><td>${fdate(p.auszugsdatum)}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Gewerke & Auftragnehmer</h2>
+      <table class="tbl"><thead><tr><th>Gewerk</th><th>Auftragnehmer</th><th>Zeitraum</th><th>Leistung</th><th class="num">Kosten</th></tr></thead>
+      <tbody>${gewRows}</tbody>
+      <tfoot><tr><td colspan="4" class="num"><b>Gesamtkosten (Auftraggebersicht)</b></td><td class="num"><b>${eur(am.sum)}</b></td></tr></tfoot></table>
+    </div>
+    <div class="card">
+      <h2>Wirtschaftlichkeit / Amortisation</h2>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v">${eur(am.sum)}</div><div class="l">Gesamtkosten</div></div>
+        <div class="kpi"><div class="v">${eur(am.mehrMonat)}</div><div class="l">Mietmehrertrag / Monat</div></div>
+        <div class="kpi"><div class="v">${eur(am.mehrJahr)}</div><div class="l">Mietmehrertrag / Jahr</div></div>
+        <div class="kpi"><div class="v">${isFinite(am.jahre)?am.jahre.toFixed(1)+' J.':'—'}</div><div class="l">Amortisation</div></div>
+      </div>
+      <p style="margin-top:6px">${amBadge}</p>
+      <p class="muted small">Alte Miete ${eur(am.alte)} → neue Miete ${eur(am.neue)} pro Monat. Amortisation = Gesamtkosten ÷ jährlicher Mietmehrertrag.</p>
+    </div>`;
+}
+function renderAntrag(p){
+  const actions=antragActions(p);
+  const comments=((p.genehmigung&&p.genehmigung.comments)||[]).slice().reverse().map(c=>{ const u=byId(state.employees,c.by);
+    return `<div style="border-bottom:1px solid var(--line);padding:7px 0"><b>${esc(u?u.name:'')}</b> <span class="muted small">${esc((u&&ROLES[u.role])?ROLES[u.role].short:'')} · ${c.at?fdate(fmtISO(c.at)):''}</span><div>${esc(c.text)}</div></div>`;
+  }).join('') || `<div class="muted small">Noch keine Anmerkungen.</div>`;
+  const history=((p.genehmigung&&p.genehmigung.history)||[]).slice().reverse().map(h=>{ const u=byId(state.employees,h.by);
+    return `<tr><td>${h.at?fdate(fmtISO(h.at)):''}</td><td><span class="pill ${(STATUS[h.to]||{}).pill||'gray'}">${esc((STATUS[h.to]||{}).label||h.to)}</span></td><td>${esc(u?u.name:'')}</td></tr>`;
+  }).join('') || `<tr><td colspan="3"><div class="muted small">—</div></td></tr>`;
+  return `
+    <div class="card">
+      <div class="toolbar"><h2 style="margin:0;flex:1">Genehmigungsantrag</h2>
+        <button class="secondary small" onclick="exportAntragPDF()">⬇ PDF</button></div>
+      <div style="margin:6px 0">${antragStepper(p)}</div>
+    </div>
+    ${renderPrueferChanges(p)}
+    <div id="antragSheet">${renderAntragSheet(p)}</div>
+    ${actions?`<div class="card"><h2>Aktionen</h2><div class="toolbar">${actions}</div></div>`:''}
+    <div class="card"><h2>Anmerkungen</h2>
+      ${ p.status!=='genehmigt' ? `<div style="display:flex;gap:8px;margin-bottom:10px"><textarea id="antComment" placeholder="Anmerkung hinzufügen…" style="flex:1"></textarea><button onclick="addComment()" style="flex:0">Senden</button></div>` : '' }
+      ${comments}</div>
+    <div class="card"><h2>Verlauf</h2>
+      <table class="tbl"><thead><tr><th>Datum</th><th>Status</th><th>von</th></tr></thead><tbody>${history}</tbody></table></div>`;
+}
+function exportAntragPDF(id){
+  const p=byId(state.projects, id||openProjectId); if(!p) return;
+  if(typeof html2pdf==='undefined'){ toast('PDF-Bibliothek nicht geladen','err'); return; }
+  const firma = state.settings.firma ? `<div style="font-size:12px;color:#555;margin-bottom:2px">${esc(state.settings.firma)}</div>` : '';
+  const cont=document.createElement('div');
+  // A4 nutzbare Breite bei 10mm Rand ≈ 190mm → 718px @96dpi; html2canvas skaliert sauber auf A4
+  cont.style.cssText='position:fixed;left:-99999px;top:0;width:718px;background:#fff;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif';
+  cont.innerHTML=`${firma}<h1 style="color:#1a3a5c;font-size:20px;margin-bottom:10px">Genehmigungsantrag ${esc(p.nummer)}</h1>${renderAntragSheet(p)}`;
+  document.body.appendChild(cont);
+  toast('PDF wird erstellt…');
+  const opts={margin:10,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},pagebreak:{mode:['css','legacy']},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
+  // Robuster Download über Blob (statt .save(), das in manchen Browsern/file:// fehlschlägt)
+  html2pdf().set(opts).from(cont).outputPdf('blob').then(blob=>{
+    cont.remove();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=`Genehmigungsantrag_${p.nummer}.pdf`; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('PDF erstellt','ok');
+  }).catch(e=>{ cont.remove(); console.error('PDF-Export', e); toast('PDF-Export fehlgeschlagen','err'); });
+}
+
+/* ============================================================
+   AUSWERTUNGEN (variable Kostenauswertung — Auftraggebersicht)
+   ============================================================ */
+let auswFilter={von:'',bis:'',hv:'',we:'',gewerk:'',status:'',group:'hv'};
+let auswLast=null;
+function setAusw(field,value){ auswFilter[field]=value; if(field==='hv') auswFilter.we=''; render(); }
+function projectDate(p){
+  const starts=(p.gewerke||[]).map(g=>g.startDate).filter(Boolean).sort();
+  if(starts.length) return starts[0];
+  return p.createdAt ? fmtISO(p.createdAt) : '';
+}
+function renderAuswertungen(){
+  const f=auswFilter;
+  const hvOpts=`<option value="">Alle Hausverwaltungen</option>`+state.hausverwaltungen.map(h=>`<option value="${h.id}" ${f.hv===h.id?'selected':''}>${esc(h.name)}</option>`).join('');
+  const weOpts=`<option value="">Alle WE</option>`+state.wirtschaftseinheiten.filter(w=>!f.hv||w.hausverwaltungId===f.hv).map(w=>`<option value="${w.id}" ${f.we===w.id?'selected':''}>${esc(w.name)}</option>`).join('');
+  const gwOpts=`<option value="">Alle Gewerke</option>`+GEWERKE.map(g=>`<option value="${esc(g)}" ${f.gewerk===g?'selected':''}>${esc(g)}</option>`).join('');
+  const stOpts=[['','Alle (außer abgelehnt)'],['genehmigt','Nur genehmigt'],['freigabe','In Freigabe'],['entwurf','Nur Entwurf'],['abgelehnt','Nur abgelehnt']].map(([v,l])=>`<option value="${v}" ${f.status===v?'selected':''}>${esc(l)}</option>`).join('');
+  const grOpts=[['hv','Hausverwaltung'],['we','Wirtschaftseinheit'],['gewerk','Gewerk']].map(([v,l])=>`<option value="${v}" ${f.group===v?'selected':''}>${esc(l)}</option>`).join('');
+
+  const matchStatus=p=> f.status===''? p.status!=='abgelehnt' : (f.status==='freigabe'? ['pruefung','gl','gf'].includes(p.status) : p.status===f.status);
+  const matchDate=ds=>{ if(!f.von&&!f.bis) return true; if(!ds) return false; if(f.von&&ds<f.von) return false; if(f.bis&&ds>f.bis) return false; return true; };
+  const projs=visibleProjects().filter(p=> matchStatus(p) && (!f.hv||p.hausverwaltungId===f.hv) && (!f.we||p.wirtschaftseinheitId===f.we) && matchDate(projectDate(p)));
+
+  const rows={}; let totalK=0,totalM=0,totalCount=0;
+  const add=(key,label,k,m)=>{ rows[key]=rows[key]||{label,count:0,k:0,m:0}; rows[key].count++; rows[key].k+=k; rows[key].m+=m; };
+  if(f.group==='gewerk'){
+    projs.forEach(p=> (p.gewerke||[]).forEach(g=>{ if(f.gewerk&&g.gewerk!==f.gewerk) return; const k=gewerkSum(g); add(g.gewerk||'—',g.gewerk||'—',k,0); totalK+=k; totalCount++; }));
+  } else {
+    projs.forEach(p=>{
+      let k; if(f.gewerk){ k=(p.gewerke||[]).filter(g=>g.gewerk===f.gewerk).reduce((s,g)=>s+gewerkSum(g),0); if(k<=0) return; } else { k=projectSum(p); }
+      const m=amortisation(p).mehrJahr;
+      const key=f.group==='hv'?p.hausverwaltungId:p.wirtschaftseinheitId;
+      const label=f.group==='hv'?((byId(state.hausverwaltungen,p.hausverwaltungId)||{}).name||'—'):((byId(state.wirtschaftseinheiten,p.wirtschaftseinheitId)||{}).name||'—');
+      add(key,label,k,m); totalK+=k; totalM+=m; totalCount++;
+    });
+  }
+  const rowArr=Object.values(rows).sort((a,b)=>b.k-a.k);
+  const showM=f.group!=='gewerk';
+  auswLast={rows:rowArr,showM,totalK,totalM,totalCount,group:f.group};
+  const tbody=rowArr.length? rowArr.map(r=>`<tr><td><b>${esc(r.label)}</b></td><td class="num">${r.count}</td><td class="num">${eur(r.k)}</td>${showM?`<td class="num">${eur(r.m)}</td>`:''}</tr>`).join('')
+    : `<tr><td colspan="${showM?4:3}"><div class="empty">Keine Daten für die Auswahl.</div></td></tr>`;
+  const grpLabel=f.group==='hv'?'Hausverwaltung':(f.group==='we'?'Wirtschaftseinheit':'Gewerk');
+
+  return `
+    <div class="page-head"><h2>Auswertungen</h2>${rowArr.length?`<button class="secondary small" onclick="exportAuswCSV()">⬇ CSV</button>`:''}</div>
+    <div class="card">
+      <div class="grid3">
+        <label class="fld"><span>Von</span><input type="date" value="${f.von}" onchange="setAusw('von',this.value)"></label>
+        <label class="fld"><span>Bis</span><input type="date" value="${f.bis}" onchange="setAusw('bis',this.value)"></label>
+        <label class="fld"><span>Gruppierung</span><select onchange="setAusw('group',this.value)">${grOpts}</select></label>
+      </div>
+      <div class="grid3">
+        <label class="fld"><span>Hausverwaltung</span><select onchange="setAusw('hv',this.value)">${hvOpts}</select></label>
+        <label class="fld"><span>Wirtschaftseinheit</span><select onchange="setAusw('we',this.value)">${weOpts}</select></label>
+        <label class="fld"><span>Gewerk</span><select onchange="setAusw('gewerk',this.value)">${gwOpts}</select></label>
+      </div>
+      <label class="fld" style="max-width:300px"><span>Status</span><select onchange="setAusw('status',this.value)">${stOpts}</select></label>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="v">${eur(totalK)}</div><div class="l">Gesamtkosten (Auftraggebersicht)</div></div>
+      <div class="kpi"><div class="v">${totalCount}</div><div class="l">${f.group==='gewerk'?'Gewerke':'Projekte'}</div></div>
+      ${showM?`<div class="kpi"><div class="v">${eur(totalM)}</div><div class="l">Mietmehrertrag / Jahr</div></div>`:''}
+    </div>
+    <div class="card">
+      <table class="tbl"><thead><tr><th>${grpLabel}</th><th class="num">Anzahl</th><th class="num">Kosten</th>${showM?'<th class="num">Mietmehrertrag/Jahr</th>':''}</tr></thead>
+      <tbody>${tbody}</tbody>
+      <tfoot><tr><td class="num"><b>Summe</b></td><td class="num"><b>${totalCount}</b></td><td class="num"><b>${eur(totalK)}</b></td>${showM?`<td class="num"><b>${eur(totalM)}</b></td>`:''}</tr></tfoot></table>
+      <p class="muted small" style="margin-top:8px">Kosten = Summe der LV-Kalkulation aus reiner Auftraggebersicht. Zeitraum bezogen auf den frühesten Gewerk-Start (sonst Anlagedatum).</p>
+    </div>`;
+}
+function exportAuswCSV(){
+  const a=auswLast; if(!a||!a.rows.length){ toast('Keine Daten','err'); return; }
+  const grp=a.group==='hv'?'Hausverwaltung':(a.group==='we'?'Wirtschaftseinheit':'Gewerk');
+  const head=[grp,'Anzahl','Kosten EUR',...(a.showM?['Mietmehrertrag/Jahr EUR']:[])];
+  const lines=[head.join(';')];
+  a.rows.forEach(r=> lines.push([r.label,r.count,r.k.toFixed(2).replace('.',','),...(a.showM?[r.m.toFixed(2).replace('.',',')]:[])].join(';')));
+  lines.push(['Summe',a.totalCount,a.totalK.toFixed(2).replace('.',','),...(a.showM?[a.totalM.toFixed(2).replace('.',',')]:[])].join(';'));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const u=document.createElement('a');
+  u.href=URL.createObjectURL(blob); u.download=`auswertung-${todayISO()}.csv`; u.click(); URL.revokeObjectURL(u.href);
+}
+
+/* ============================================================
+   KALENDER (Bauzeitenplan über alle Projekte)
+   ============================================================ */
+let calMonth = todayISO().slice(0,7);
+function calEvents(){
+  const evs=[];
+  state.projects.forEach(p=> (p.gewerke||[]).forEach((g,i)=>{ if(g.startDate&&g.endDate){
+    const an=byId(state.auftragnehmer,g.auftragnehmerId);
+    evs.push({start:g.startDate,end:g.endDate,label:`${g.gewerk||'Gewerk'} · ${p.nummer}`,sub:an?an.name:'',projId:p.id,color:GANTT_COLORS[i%GANTT_COLORS.length]});
+  }}));
+  return evs;
+}
+function calNav(delta){ const [y,m]=calMonth.split('-').map(Number); const d=new Date(y,m-1+delta,1); calMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; render(); }
+function renderKalender(){
+  const [y,m]=calMonth.split('-').map(Number);
+  const first=new Date(y,m-1,1); const days=new Date(y,m,0).getDate();
+  const startWd=(first.getDay()+6)%7; // Montag = 0
+  const evs=calEvents();
+  const monthName=first.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const wd=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div style="font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:4px 0">${d}</div>`).join('');
+  let cells='';
+  for(let i=0;i<startWd;i++) cells+=`<div></div>`;
+  const todayK=todayISO();
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvs=evs.filter(e=> iso>=e.start && iso<=e.end);
+    const chips=dayEvs.slice(0,3).map(e=>`<div onclick="openProject('${e.projId}')" title="${esc(e.label)} — ${esc(e.sub)}" style="background:${e.color};color:#fff;font-size:9px;border-radius:3px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">${esc(e.label)}</div>`).join('');
+    const more=dayEvs.length>3?`<div style="font-size:9px;color:var(--muted);margin-top:2px">+${dayEvs.length-3} weitere</div>`:'';
+    const todayStyle = iso===todayK ? 'border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset' : 'border-color:var(--line)';
+    cells+=`<div style="border:1px solid;${todayStyle};border-radius:6px;min-height:78px;padding:3px"><div style="font-size:11px;font-weight:600;color:#555">${d}</div>${chips}${more}</div>`;
+  }
+  return `
+    <div class="page-head"><h2>Kalender</h2>
+      <div class="toolbar"><button class="secondary small" onclick="calNav(-1)">‹ Vorheriger</button>
+        <span style="font-weight:600;padding:0 8px;min-width:140px;text-align:center;display:inline-block">${esc(monthName)}</span>
+        <button class="secondary small" onclick="calNav(1)">Nächster ›</button></div></div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${wd}${cells}</div>
+      <p class="muted small" style="margin-top:10px">Bauzeitenplan aller Projekte (Gewerk-Zeiträume). Klick auf einen Eintrag öffnet das Projekt.</p>
+    </div>`;
+}
+
+/* ============================================================
+   GENEHMIGUNGSANTRÄGE (Liste; Workflow folgt in Phase 5)
+   ============================================================ */
+function renderAntraege(){
+  const r = role();
+  const inboxMap = { pruefung:'pruefer', vermietung:'vermietung', gl:'gl', gf:'gf' };
+  const active = visibleProjects().filter(p=>p.status!=='entwurf' && !isArchived(p));
+  const mine = active.filter(p=> inboxMap[p.status] && (r==='admin'||r===inboxMap[p.status]));
+  const sec = (title, list) => `
+    <div class="card"><h2>${esc(title)}</h2>
+    <table class="tbl"><thead><tr><th>Nr.</th><th>Projekt</th><th>Status</th><th class="num">Summe</th></tr></thead>
+    <tbody>${ list.length ? list.map(p=>{const st=STATUS[p.status];return `<tr class="clickable" onclick="openProject('${p.id}')">
+      <td><b>${esc(p.nummer)}</b></td><td>${esc(p.name)}</td><td><span class="pill ${st.pill}">${st.label}</span></td><td class="num">${eur(projectSum(p))}</td></tr>`;}).join('')
+      : `<tr><td colspan="4"><div class="empty">Keine Einträge.</div></td></tr>` }</tbody></table></div>`;
+  return `
+    <div class="page-head"><h2>Genehmigungsanträge${r==='tob'?' <span class="muted small">(nur eigene)</span>':''}</h2></div>
+    ${ (r==='pruefer'||r==='vermietung'||r==='gl'||r==='gf'||r==='admin') ? sec('Für mich zu bearbeiten', mine) : '' }
+    ${ sec(r==='tob'?'Meine laufenden Anträge':'Alle laufenden Anträge', active) }`;
+}
+
+/* ============================================================
+   EINSTELLUNGEN
+   ============================================================ */
+function renderSettings(){
+  const s=state.settings;
+  return `
+    <div class="page-head"><h2>Einstellungen</h2></div>
+    <div class="card"><h2>Allgemein</h2>
+      <label class="fld"><span>App-Titel</span><input id="setTitle" value="${esc(s.appTitle)}"></label>
+      <label class="fld"><span>Unternehmen (Auftraggeber)</span><input id="setFirma" value="${esc(s.firma||'')}" placeholder="z. B. WohnWert Immobilien GmbH"></label>
+    </div>
+    <div class="card"><h2>Mietpreisberechnung</h2>
+      <label class="fld"><span>Standard-Modus</span>
+        <select id="setRentMode">
+          <option value="mietspiegel" ${s.rentMode==='mietspiegel'?'selected':''}>Aus Mietspiegel (€/m² × Fläche, anpassbar)</option>
+          <option value="muenchen" ${s.rentMode==='muenchen'?'selected':''}>München 2025 (qualifizierter Mietspiegel)</option>
+          <option value="manuell" ${s.rentMode==='manuell'?'selected':''}>Manuell durch Vermietung</option>
+          <option value="paragraph559" ${s.rentMode==='paragraph559'?'selected':''}>§559 Modernisierungsumlage</option>
+        </select></label>
+      <label class="fld"><span>§559 Umlagesatz (% der Modernisierungskosten/Jahr)</span><input id="setUmlage" type="number" step="0.1" value="${s.modUmlagePct}"></label>
+    </div>
+    <div class="card"><h2>Amortisation</h2>
+      <label class="fld"><span>Zielschwelle — als wirtschaftlich gilt eine Amortisation bis (Jahre)</span><input id="setAmort" type="number" step="1" value="${s.amortYears}"></label>
+    </div>
+    <div class="card"><h2>Speichern & Datensicherung</h2>
+      <div class="toolbar">
+        <button onclick="saveSettings()">Einstellungen speichern</button>
+        <button class="secondary" onclick="exportData()">⬇ Backup exportieren (JSON)</button>
+        <button class="secondary" onclick="el('importFile').click()">⬆ Backup importieren</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(this.files[0])">
+      </div>
+      <p class="muted small">Daten liegen lokal im Browser (localStorage). Für Sicherheit regelmäßig ein JSON-Backup exportieren.</p>
+    </div>
+    <div class="card"><h2>Beispieldaten</h2>
+      <div class="toolbar">
+        <button class="warn" onclick="confirmReloadDemo()">Beispielfirma neu laden</button>
+        <button class="danger" onclick="confirmWipeAll()">Alle Daten löschen (leerer Start)</button>
+      </div>
+      <p class="muted small">„Beispielfirma neu laden" ersetzt alle Daten durch die mitgelieferte Demo (WohnWert Immobilien GmbH inkl. Benutzer, LV für alle Gewerke und Beispielprojekte). „Alle Daten löschen" startet komplett leer (nur Demo-Logins bleiben).</p>
+    </div>`;
+}
+function saveSettings(){
+  state.settings.appTitle = val('setTitle')||'Genehmigungsanträge';
+  state.settings.firma = val('setFirma');
+  state.settings.rentMode = val('setRentMode');
+  state.settings.modUmlagePct = numval('setUmlage');
+  state.settings.amortYears = numval('setAmort')||10;
+  save(); el('appTitle').textContent=state.settings.appTitle; toast('Gespeichert','ok');
+}
+function confirmReloadDemo(){
+  confirmDel('Alle aktuellen Daten durch die Beispielfirma ersetzen?', async ()=>{
+    localStorage.removeItem(STORAGE_KEY); state=DEFAULTS(); migrate(); await seedDemo(); save(); toast('Beispielfirma geladen','ok'); showApp();
+  });
+}
+function confirmWipeAll(){
+  confirmDel('Wirklich ALLE Daten löschen und leer starten?', async ()=>{
+    localStorage.removeItem(STORAGE_KEY); state=DEFAULTS(); migrate(); await seedUsersOnly(); save(); toast('Zurückgesetzt','ok'); showApp();
+  });
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`genehmigung-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+}
+function importData(file){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const data=JSON.parse(rd.result);
+    if(!data.employees){ toast('Ungültige Datei','err'); return; }
+    confirmDel('Aktuelle Daten durch das Backup ersetzen?', ()=>{ state=Object.assign(DEFAULTS(),data); migrate(); save(); toast('Importiert','ok'); showApp(); });
+  }catch(e){ toast('Datei nicht lesbar','err'); } };
+  rd.readAsText(file);
+}
+
+/* ---------- Start ---------- */
+boot();
+</script>
+</body>
+</html>
